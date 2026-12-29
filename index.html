@@ -1,3 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF2D55">
+<title>teamo.app</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%92%90</text></svg>">
+</head>
+<body>
 <title>teamo.app</title>
 <style>
 /* ===================== TOKENS ===================== */
@@ -369,6 +379,13 @@ textarea.field{resize:vertical; min-height:70px;}
 .toast.show{animation:toastIn .25s cubic-bezier(.16,1,.3,1);}
 @keyframes toastIn{from{opacity:0; transform:translateX(-50%) translateY(14px);} to{opacity:1; transform:translateX(-50%) translateY(0);}}
 
+/* ===================== SYNC BANNER ===================== */
+.sync-banner{display:flex; align-items:center; gap:10px; padding:10px 18px; background:rgba(255,149,0,.14); color:#9a5b00; font-size:12.5px; font-weight:600; border-bottom:1px solid rgba(var(--orange-rgb),.3);}
+:root:not([data-theme="light"]) .sync-banner{color:#FFC266;}
+:root[data-theme="dark"] .sync-banner{color:#FFC266;}
+.sync-banner .icon{color:var(--orange); flex:none;}
+.sync-banner b{font-weight:800;}
+
 /* ===================== REGISTER / LOVE METER ===================== */
 .register{background:radial-gradient(130% 100% at 50% 0%, #2a1630 0%, #150a1c 45%, #0a0710 100%); display:flex; align-items:center; justify-content:center; padding:24px;}
 .register-card, .register-result{background:var(--surface); border-radius:var(--radius-xl); padding:32px 26px; max-width:380px; width:100%; box-shadow:var(--shadow-lg); text-align:center; animation:popIn .3s cubic-bezier(.16,1,.3,1);}
@@ -430,7 +447,7 @@ textarea.field{resize:vertical; min-height:70px;}
   </div>
 </div>
 
-<div class="intro" id="intro">
+<div class="intro hidden" id="intro">
   <button class="intro-skip" id="introSkip">pular</button>
   <div class="intro-content">
     <div class="bouquet-stage" id="bouquetStage">
@@ -480,6 +497,7 @@ textarea.field{resize:vertical; min-height:70px;}
       <h1 id="pageTitle">Início</h1>
       <div class="topnav-right" id="topnavRight"></div>
     </header>
+    <div class="sync-banner hidden" id="syncBanner"></div>
     <main class="view" id="view"></main>
   </div>
 
@@ -1639,6 +1657,11 @@ let started=false;
 async function startApp(){
   if(started) return; started=true;
   document.getElementById('app').classList.remove('hidden');
+  if(store.mode==='local'){
+    const banner = document.getElementById('syncBanner');
+    banner.classList.remove('hidden');
+    banner.innerHTML = `${icon('bulb',16)} <span><b>Modo local, sem sincronizar.</b> Este link ainda não foi compartilhado como colaborador(a)/editor(a) — o que for feito aqui fica só neste aparelho. Peça para quem é dono(a) liberar o acesso pelo Share.</span>`;
+  }
   store.watch('goals', arr=>{ state.goals=arr; render(); });
   store.watch('trips', arr=>{ state.trips=arr; render(); });
   store.watch('restaurants', arr=>{ state.restaurants=arr; render(); });
@@ -1659,7 +1682,10 @@ async function startApp(){
   } else if(!localStorage.getItem('teamo_intro_seen')){
     document.getElementById('intro').classList.remove('hidden');
   } else {
+    document.getElementById('intro').classList.add('hidden');
     startApp();
   }
 })();
 </script>
+</body>
+</html>
