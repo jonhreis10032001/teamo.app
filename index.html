@@ -588,10 +588,45 @@ function animateCount(el, target, isMoney){
 
 /* ===================== DATA LAYER ===================== */
 class Store{
-  constructor(){ this.db=null; this.mode='local'; this.listeners={}; this.local=this._loadLocal(); }
+  constructor(){ this.db=null; this.mode='local'; this.listeners={}; this.local=this._loadLocal(); this._pollTimer=null; }
   async init(){
     try{ this.db = await claude.use('db'); }catch(e){ this.db=null; }
-    this.mode = this.db ? 'db' : 'local';
+    if(this.db){ this.mode='db'; return; }
+    try{
+      const res = await fetch('/api/state', {cache:'no-store'});
+      if(res.ok){
+        const data = await res.json();
+        this.local = data && typeof data==='object' ? data : {};
+        this.mode = 'vercel';
+        this._startPolling();
+        return;
+      }
+    }catch(e){}
+    this.mode = 'local';
+  }
+  _startPolling(){
+    clearInterval(this._pollTimer);
+    this._pollTimer = setInterval(async ()=>{
+      try{
+        const res = await fetch('/api/state', {cache:'no-store'});
+        if(!res.ok) return;
+        const data = await res.json();
+        const next = data && typeof data==='object' ? data : {};
+        const keys = new Set([...Object.keys(this.local||{}), ...Object.keys(next)]);
+        this.local = next;
+        this._saveLocal();
+        keys.forEach(k=>{
+          if(k==='settings_main'){ (this.listeners['__settings']||[]).forEach(cb=>cb(this.local.settings_main||{})); }
+          else { this._notify(k); }
+        });
+      }catch(e){}
+    }, 4000);
+  }
+  async _syncPush(){
+    if(this.mode!=='vercel') return;
+    try{
+      await fetch('/api/state', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(this.local)});
+    }catch(e){}
   }
   _loadLocal(){ try{ return JSON.parse(localStorage.getItem('teamo_local_db')||'{}'); }catch(e){ return {}; } }
   _saveLocal(){ localStorage.setItem('teamo_local_db', JSON.stringify(this.local)); }
@@ -611,19 +646,19 @@ class Store{
   async add(col, data){
     try{
       if(this.mode==='db'){ await this.db.collection(col).add(data); }
-      else { this.local[col]=this.local[col]||[]; this.local[col].unshift({id:uid(), ...data}); this._saveLocal(); this._notify(col); }
+      else { this.local[col]=this.local[col]||[]; this.local[col].unshift({id:uid(), ...data}); this._saveLocal(); this._notify(col); this._syncPush(); }
     }catch(e){ this._writeError(e); }
   }
   async update(col,id,data){
     try{
       if(this.mode==='db'){ await this.db.collection(col).doc(id).update(data); }
-      else { const arr=this.local[col]||[]; const it=arr.find(x=>x.id===id); if(it) Object.assign(it,data); this._saveLocal(); this._notify(col); }
+      else { const arr=this.local[col]||[]; const it=arr.find(x=>x.id===id); if(it) Object.assign(it,data); this._saveLocal(); this._notify(col); this._syncPush(); }
     }catch(e){ this._writeError(e); }
   }
   async remove(col,id){
     try{
       if(this.mode==='db'){ await this.db.collection(col).doc(id).delete(); }
-      else { this.local[col]=(this.local[col]||[]).filter(x=>x.id!==id); this._saveLocal(); this._notify(col); }
+      else { this.local[col]=(this.local[col]||[]).filter(x=>x.id!==id); this._saveLocal(); this._notify(col); this._syncPush(); }
     }catch(e){ this._writeError(e); }
   }
   watchSettings(cb){
@@ -640,7 +675,7 @@ class Store{
   async setDoc(col,id,data){
     try{
       if(this.mode==='db'){ await this.db.collection(col).doc(id).set(data); }
-      else { const arr=this.local[col]=this.local[col]||[]; const i=arr.findIndex(x=>x.id===id); if(i>=0) arr[i]={id,...data}; else arr.push({id,...data}); this._saveLocal(); this._notify(col); }
+      else { const arr=this.local[col]=this.local[col]||[]; const i=arr.findIndex(x=>x.id===id); if(i>=0) arr[i]={id,...data}; else arr.push({id,...data}); this._saveLocal(); this._notify(col); this._syncPush(); }
     }catch(e){ this._writeError(e); }
   }
   async setSettings(data){
@@ -653,6 +688,7 @@ class Store{
         this.local.settings_main = {...(this.local.settings_main||{}), ...data};
         this._saveLocal();
         (this.listeners['__settings']||[]).forEach(cb=>cb(this.local.settings_main));
+        this._syncPush();
       }
     }catch(e){ this._writeError(e); }
   }
@@ -684,6 +720,7 @@ const NAV = [
   {key:'recompensas', label:'Recompensas', icon:'medal'},
 ];
 function mapLink(query){ return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query); }
+function mediaSrc(m){ return m.assetId ? '/_blob/'+esc(m.assetId) : esc(m.url||''); }
 function mediaTile(m){
   return m.kind==='video' ? `
     <div class="album-tile video-thumb">
@@ -691,7 +728,7 @@ function mediaTile(m){
       <button class="photo-del" data-action="del-media" data-id="${m.id}">${icon('close',12)}</button>
     </div>` : `
     <div class="album-tile">
-      <img src="/_blob/${esc(m.assetId)}" loading="lazy" alt="">
+      <img src="${mediaSrc(m)}" loading="lazy" alt="">
       <button class="photo-del" data-action="del-media" data-id="${m.id}">${icon('close',12)}</button>
     </div>`;
 }
@@ -718,7 +755,7 @@ function mediaStrip(targetType, targetId){
         <button class="photo-del" data-action="del-media" data-id="${m.id}">${icon('close',11)}</button>
       </div>` : `
       <div class="photo-thumb">
-        <img src="/_blob/${esc(m.assetId)}" loading="lazy" alt="">
+        <img src="${mediaSrc(m)}" loading="lazy" alt="">
         <button class="photo-del" data-action="del-media" data-id="${m.id}">${icon('close',11)}</button>
       </div>`).join('')}
     <label class="photo-add" title="Adicionar foto">
@@ -1418,17 +1455,39 @@ function wireSection(){
   }
 }
 let viewListenersWired = false;
+function fileToBase64(file){
+  return new Promise((resolve,reject)=>{
+    const r = new FileReader();
+    r.onload = ()=>resolve(String(r.result).split(',')[1]||'');
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
 async function onViewChange(e){
   const input = e.target;
   if(!(input.matches && input.matches('input[type=file][data-target-type]'))) return;
   const file = input.files && input.files[0];
   if(!file) return;
-  if(!assetsApi){ toast('Peça acesso de editor(a)/colaborador(a) para adicionar fotos.'); input.value=''; return; }
-  try{
-    const res = await assetsApi.upload(file);
-    await store.add('media', {targetType:input.dataset.targetType, targetId:input.dataset.targetId, kind:'photo', assetId:res.id, createdAt:new Date().toISOString()});
-    toast('Foto adicionada ✦');
-  }catch(err){ console.error(err); toast('Não foi possível enviar a foto agora.'); }
+  const targetType = input.dataset.targetType, targetId = input.dataset.targetId;
+  if(store.mode==='db'){
+    if(!assetsApi){ toast('Peça acesso de editor(a)/colaborador(a) para adicionar fotos.'); input.value=''; return; }
+    try{
+      const res = await assetsApi.upload(file);
+      await store.add('media', {targetType, targetId, kind:'photo', assetId:res.id, createdAt:new Date().toISOString()});
+      toast('Foto adicionada ✦');
+    }catch(err){ console.error(err); toast('Não foi possível enviar a foto agora.'); }
+  } else if(store.mode==='vercel'){
+    try{
+      const data = await fileToBase64(file);
+      const res = await fetch('/api/upload', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:file.name, type:file.type, data})});
+      if(!res.ok) throw new Error('upload failed');
+      const {url} = await res.json();
+      await store.add('media', {targetType, targetId, kind:'photo', url, createdAt:new Date().toISOString()});
+      toast('Foto adicionada ✦');
+    }catch(err){ console.error(err); toast('Não foi possível enviar a foto agora.'); }
+  } else {
+    toast('As fotos só sincronizam quando o app está conectado (Claude com colaborador(a), ou a versão na Vercel).');
+  }
   input.value='';
 }
 async function onViewClick(e){
