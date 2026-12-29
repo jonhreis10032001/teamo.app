@@ -1,0 +1,1571 @@
+<title>teamo.app</title>
+<style>
+/* ===================== TOKENS ===================== */
+:root{
+  --bg:#F2F2F7; --bg-elevated:#FAFAFC;
+  --surface:#FFFFFF; --surface2:#FFFFFF;
+  --ink:#1C1C1E; --ink2:#3A3A3C; --ink-muted:#8E8E93;
+  --sep:rgba(60,60,67,0.29); --sep-op:rgba(60,60,67,0.12);
+  --pink:#FF2D55; --pink-ink:#FFFFFF;
+  --indigo:#5856D6; --blue:#007AFF; --teal:#32ADE6;
+  --green:#34C759; --orange:#FF9500; --yellow:#FFD60A; --red:#FF3B30; --purple:#BF5AF2;
+  --pink-rgb:255,45,85; --indigo-rgb:88,86,214; --orange-rgb:255,149,0;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.06), 0 1px 1px rgba(0,0,0,.04);
+  --shadow-md:0 8px 24px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.05);
+  --shadow-lg:0 20px 50px rgba(0,0,0,.14), 0 6px 16px rgba(0,0,0,.08);
+  --radius-sm:10px; --radius-md:16px; --radius-lg:22px; --radius-xl:30px;
+  --blur:saturate(180%) blur(20px);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --bg-elevated:#0C0C0E;
+    --surface:#1C1C1E; --surface2:#2C2C2E;
+    --ink:#F5F5F7; --ink2:#D1D1D6; --ink-muted:#8E8E93;
+    --sep:rgba(84,84,88,0.6); --sep-op:rgba(84,84,88,0.32);
+    --pink:#FF375F; --indigo:#5E5CE6; --blue:#0A84FF; --teal:#64D2FF;
+    --green:#30D158; --orange:#FF9F0A; --yellow:#FFD60A; --red:#FF453A; --purple:#DA8FFF;
+    --pink-rgb:255,55,95; --indigo-rgb:94,92,230; --orange-rgb:255,159,10;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+    --shadow-md:0 8px 24px rgba(0,0,0,.45);
+    --shadow-lg:0 20px 50px rgba(0,0,0,.55);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --bg-elevated:#0C0C0E;
+  --surface:#1C1C1E; --surface2:#2C2C2E;
+  --ink:#F5F5F7; --ink2:#D1D1D6; --ink-muted:#8E8E93;
+  --sep:rgba(84,84,88,0.6); --sep-op:rgba(84,84,88,0.32);
+  --pink:#FF375F; --indigo:#5E5CE6; --blue:#0A84FF; --teal:#64D2FF;
+  --green:#30D158; --orange:#FF9F0A; --yellow:#FFD60A; --red:#FF453A; --purple:#DA8FFF;
+  --pink-rgb:255,55,95; --indigo-rgb:94,92,230; --orange-rgb:255,159,10;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4);
+  --shadow-md:0 8px 24px rgba(0,0,0,.45);
+  --shadow-lg:0 20px 50px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+  overflow-x:hidden;
+}
+button{font-family:inherit; cursor:pointer; appearance:none; -webkit-appearance:none; border:none; background:none; padding:0; margin:0; color:inherit;}
+input,textarea,select{font-family:inherit; font-size:15px; color:var(--ink);}
+h1,h2,h3,p{margin:0;}
+a{color:inherit;}
+.hidden{display:none !important;}
+::selection{background:rgba(var(--pink-rgb),.25);}
+
+/* ===================== BUTTONS / CONTROLS ===================== */
+.btn{
+  appearance:none; border:none; border-radius:999px; padding:11px 20px;
+  font-size:15px; font-weight:600; letter-spacing:-0.01em;
+  transition:transform .15s cubic-bezier(.16,1,.3,1), opacity .15s;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+}
+.btn:active{transform:scale(.95);}
+.btn-primary{background:var(--pink); color:#fff; box-shadow:0 1px 1px rgba(0,0,0,.08);}
+.btn-primary:active{opacity:.85;}
+.btn-ghost{background:rgba(var(--pink-rgb),.12); color:var(--pink);}
+.btn-sm{padding:7px 14px; font-size:13px;}
+.btn-icon{width:34px;height:34px;border-radius:50%;background:var(--surface2);color:var(--ink-muted);display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;}
+.btn-icon:active{transform:scale(.9);}
+.btn-icon.danger{color:var(--red);}
+.field{
+  width:100%; background:var(--surface2); border:1px solid var(--sep-op); border-radius:var(--radius-sm);
+  padding:11px 13px; font-size:15px; color:var(--ink); outline:none; transition:border-color .15s;
+}
+.field:focus{border-color:var(--pink);}
+textarea.field{resize:vertical; min-height:70px;}
+.field-row{display:flex; flex-direction:column; gap:5px; margin-bottom:12px;}
+.field-label{font-size:12px; font-weight:600; color:var(--ink-muted); text-transform:uppercase; letter-spacing:.04em; padding-left:2px;}
+.seg{display:inline-flex; background:var(--surface2); border-radius:10px; padding:2px; gap:2px;}
+.seg button{border:none;background:transparent;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink-muted);transition:.15s;}
+.seg button.active{background:var(--surface); color:var(--ink); box-shadow:var(--shadow-sm);}
+
+/* ===================== ICONS ===================== */
+.icon{display:inline-flex; align-items:center; justify-content:center; width:22px;height:22px;flex:none;}
+.icon svg{width:100%;height:100%;display:block;}
+
+/* ===================== APP SHELL ===================== */
+.app{display:flex; min-height:100vh; min-height:100dvh;}
+.sidebar{
+  width:250px; flex:none; background:var(--bg-elevated); border-right:1px solid var(--sep-op);
+  display:flex; flex-direction:column; padding:18px 14px; position:sticky; top:0; height:100vh;
+}
+.sidebar-brand{display:flex; align-items:center; gap:9px; padding:8px 10px 20px;}
+.sidebar-brand .mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(145deg,var(--pink),var(--purple));display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);}
+.sidebar-brand .mark svg{width:18px;height:18px;color:#fff;}
+.sidebar-brand span{font-size:19px;font-weight:800;letter-spacing:-0.02em;}
+.sidebar-nav{display:flex; flex-direction:column; gap:2px; flex:1;}
+.nav-item{
+  display:flex; align-items:center; gap:11px; padding:9px 11px; border-radius:10px;
+  color:var(--ink2); font-size:14.5px; font-weight:500; background:transparent; border:none; width:100%; text-align:left;
+  transition:background .15s;
+}
+.nav-item .icon{color:var(--ink-muted);}
+.nav-item:hover{background:var(--sep-op);}
+.nav-item.active{background:rgba(var(--pink-rgb),.14); color:var(--pink); font-weight:700;}
+.nav-item.active .icon{color:var(--pink);}
+.nav-item .count{margin-left:auto; font-size:12px; font-weight:700; color:var(--ink-muted); background:var(--sep-op); padding:1px 7px; border-radius:8px;}
+.nav-item.active .count{color:var(--pink); background:rgba(var(--pink-rgb),.14);}
+.sidebar-footer{display:flex; flex-direction:column; gap:8px; padding-top:10px; border-top:1px solid var(--sep-op);}
+.sidebar-footer-btn{background:none;border:none;color:var(--ink-muted);font-size:13px;font-weight:600;text-align:left;padding:7px 10px;border-radius:9px;display:flex;align-items:center;gap:8px;}
+.sidebar-footer-btn:hover{background:var(--sep-op); color:var(--ink);}
+.sidebar-user{display:flex;align-items:center;gap:9px;padding:7px 10px;}
+.avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(145deg,var(--indigo),var(--blue));display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex:none;}
+.sidebar-user .name{font-size:13px;font-weight:600;color:var(--ink2);}
+
+.main{flex:1; min-width:0; display:flex; flex-direction:column;}
+.topnav{
+  position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
+  padding:14px 26px; backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+  background:color-mix(in srgb, var(--bg) 78%, transparent); border-bottom:1px solid var(--sep-op);
+}
+.topnav h1{font-size:20px; font-weight:800; letter-spacing:-0.02em;}
+.topnav-right{display:flex;gap:8px;align-items:center;}
+.view{flex:1; padding:22px 26px 100px; max-width:980px; width:100%; margin:0 auto;}
+
+.tabbar{
+  display:none; position:fixed; bottom:0; left:0; right:0; z-index:30;
+  backdrop-filter:var(--blur); -webkit-backdrop-filter:var(--blur);
+  background:color-mix(in srgb, var(--bg) 82%, transparent); border-top:1px solid var(--sep-op);
+  padding:7px 4px calc(7px + env(safe-area-inset-bottom)); justify-content:space-around;
+}
+.tab-item{background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:1px; color:var(--ink-muted); padding:4px 2px; flex:1; min-width:0; max-width:76px;}
+.tab-item .icon{width:22px;height:22px;}
+.tab-item span{font-size:9.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;}
+.tab-item.active{color:var(--pink);}
+
+@media (max-width:860px){
+  .sidebar{display:none;}
+  .tabbar{display:flex;}
+  .view{padding:16px 16px 92px;}
+  .topnav{padding:12px 16px;}
+}
+@media (min-width:861px){
+  .settings-gear{display:none;}
+  .sheet-backdrop, .more-sheet{display:none !important;}
+}
+.sheet-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.42); z-index:40;}
+.more-sheet{position:fixed; left:0; right:0; bottom:0; z-index:41; background:var(--bg-elevated); border-radius:22px 22px 0 0;
+  padding:10px 14px calc(16px + env(safe-area-inset-bottom)); box-shadow:var(--shadow-lg); max-height:72vh; overflow-y:auto;
+  animation:sheetUp .28s cubic-bezier(.16,1,.3,1);}
+@keyframes sheetUp{from{transform:translateY(100%)} to{transform:translateY(0)}}
+.sheet-handle{width:36px; height:5px; background:var(--sep); border-radius:99px; margin:2px auto 14px;}
+.more-row{width:100%; text-align:left;}
+.row-icon-plain{width:28px; height:28px; display:flex; align-items:center; justify-content:center; color:var(--ink-muted); flex:none;}
+
+/* ===================== CARDS / LISTS ===================== */
+.section-head{display:flex; align-items:baseline; justify-content:space-between; margin:28px 0 12px;}
+.section-head:first-child{margin-top:0;}
+.section-head h2{font-size:22px; font-weight:800; letter-spacing:-0.02em;}
+.section-head .sub{font-size:13px; color:var(--ink-muted); margin-top:2px;}
+.card{background:var(--surface); border-radius:var(--radius-lg); box-shadow:var(--shadow-sm); border:1px solid var(--sep-op);}
+.card-pad{padding:18px;}
+.list{background:var(--surface); border-radius:var(--radius-lg); overflow:hidden; box-shadow:var(--shadow-sm); border:1px solid var(--sep-op);}
+.row{display:flex; align-items:center; flex-wrap:wrap; gap:13px; padding:14px 16px; border-bottom:1px solid var(--sep-op); position:relative;}
+.row:last-child{border-bottom:none;}
+.row-main{flex:1; min-width:0;}
+.row-title{font-size:15px; font-weight:600; color:var(--ink); display:flex; align-items:center; gap:7px;}
+.row-sub{font-size:12.5px; color:var(--ink-muted); margin-top:2px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+.row.done .row-title{color:var(--ink-muted); text-decoration:line-through;}
+.empty{padding:40px 20px; text-align:center; color:var(--ink-muted); font-size:14px;}
+.empty .icon{width:40px;height:40px;margin:0 auto 10px;opacity:.5;}
+
+.chip{font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap;}
+.chip-pink{background:rgba(var(--pink-rgb),.14); color:var(--pink);}
+.chip-green{background:rgba(52,199,89,.14); color:var(--green);}
+.chip-orange{background:rgba(var(--orange-rgb),.14); color:var(--orange);}
+.chip-indigo{background:rgba(var(--indigo-rgb),.14); color:var(--indigo);}
+.chip-gray{background:var(--sep-op); color:var(--ink-muted);}
+
+.checkbox{width:24px;height:24px;border-radius:50%;border:2px solid var(--sep); flex:none; display:flex;align-items:center;justify-content:center; transition:.15s; background:var(--surface);}
+.checkbox.checked{background:var(--green); border-color:var(--green);}
+.checkbox.checked svg{width:13px;height:13px;color:#fff;}
+.checkbox svg{width:0;height:0;}
+
+.progress{height:7px; border-radius:99px; background:var(--sep-op); overflow:hidden;}
+.progress > i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--pink),var(--purple)); transition:width 1s cubic-bezier(.16,1,.3,1);}
+
+.stars{display:flex; gap:2px;}
+.stars svg{width:14px;height:14px;}
+.star-on{color:var(--orange); fill:var(--orange);}
+.star-off{color:var(--sep); fill:none;}
+
+.fab{position:relative;}
+.add-form{display:none; padding:16px; background:var(--surface); border-radius:var(--radius-lg); border:1px solid var(--sep-op); margin-bottom:14px; box-shadow:var(--shadow-sm);}
+.add-form.open{display:block; animation:popIn .25s cubic-bezier(.16,1,.3,1);}
+@keyframes popIn{from{opacity:0; transform:translateY(-6px) scale(.98);} to{opacity:1; transform:none;}}
+.form-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:4px;}
+.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+@media (max-width:520px){.grid-2{grid-template-columns:1fr;}}
+
+/* ===================== DASHBOARD ===================== */
+.hero{display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:22px; flex-wrap:wrap;}
+.hero-greet h1{font-size:28px; font-weight:800; letter-spacing:-0.02em;}
+.hero-greet p{color:var(--ink-muted); font-size:14px; margin-top:4px; display:flex; align-items:center; gap:6px;}
+.hero-greet .icon{width:16px;height:16px;color:var(--pink);}
+
+.rings-card{display:flex; align-items:center; gap:26px; padding:22px; flex-wrap:wrap;}
+.rings-wrap{position:relative; width:140px; height:140px; flex:none;}
+.rings-wrap svg{width:100%;height:100%;transform:rotate(-90deg);}
+.ring-track{fill:none; stroke-linecap:round;}
+.ring-progress{fill:none; stroke-linecap:round; transition:stroke-dashoffset 1.1s cubic-bezier(.16,1,.3,1);}
+.rings-legend{display:flex; flex-direction:column; gap:10px; flex:1; min-width:170px;}
+.legend-item{display:flex; align-items:center; gap:9px; font-size:13.5px;}
+.legend-dot{width:11px;height:11px;border-radius:50%; flex:none;}
+.legend-item b{font-weight:700;}
+.legend-item .pct{margin-left:auto; font-weight:800; font-variant-numeric:tabular-nums;}
+
+.tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:14px;}
+.tile{padding:16px; display:flex; flex-direction:column; gap:10px; min-height:104px;}
+.tile-top{display:flex; align-items:center; justify-content:space-between;}
+.tile-label{font-size:12px; font-weight:700; color:var(--ink-muted); text-transform:uppercase; letter-spacing:.03em;}
+.tile-icon{width:30px;height:30px;border-radius:9px; display:flex;align-items:center;justify-content:center;}
+.tile-icon svg{width:16px;height:16px;}
+.tile-num{font-size:26px; font-weight:800; letter-spacing:-0.02em;}
+.tile-sub{font-size:12px; color:var(--ink-muted); margin-top:-6px;}
+
+.activity-list .row-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;}
+.activity-list .row-icon svg{width:16px;height:16px;color:#fff;}
+.row-time{font-size:11.5px; color:var(--ink-muted); white-space:nowrap;}
+
+/* ===================== RECOMPENSAS ===================== */
+.tier-card{padding:22px; display:flex; align-items:center; gap:18px; flex-wrap:wrap;}
+.tier-medal{width:64px;height:64px;border-radius:50%; flex:none; display:flex;align-items:center;justify-content:center; box-shadow:var(--shadow-md); position:relative;}
+.tier-medal svg{width:30px;height:30px;color:#fff;}
+.tier-medal::after{content:"";position:absolute;inset:3px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);}
+.tier-info{flex:1; min-width:180px;}
+.tier-info .points{font-size:24px; font-weight:800;}
+.tier-info .label{font-size:13px; color:var(--ink-muted); margin-top:2px;}
+.tier-next{font-size:11.5px; color:var(--ink-muted); margin-top:8px;}
+
+.badges{display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:12px; margin-top:14px;}
+.badge{padding:18px 12px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px;}
+.badge-medal{width:52px;height:52px;border-radius:50%; display:flex;align-items:center;justify-content:center; position:relative;}
+.badge-medal svg{width:24px;height:24px;color:#fff;}
+.badge.locked .badge-medal{background:var(--sep-op) !important;}
+.badge.locked .badge-medal svg{color:var(--ink-muted);}
+.badge.locked .badge-name{color:var(--ink-muted);}
+.badge-name{font-size:12.5px; font-weight:700;}
+.badge-crit{font-size:10.5px; color:var(--ink-muted); line-height:1.3;}
+
+/* ===================== MEDIA (photos / video links) ===================== */
+.photo-strip{display:flex; gap:9px; overflow-x:auto; padding:10px 2px 4px; -webkit-overflow-scrolling:touch;}
+.photo-thumb{position:relative; width:74px; height:74px; border-radius:13px; overflow:hidden; flex:none; background:var(--surface2); box-shadow:var(--shadow-sm);}
+.photo-thumb img{width:100%; height:100%; object-fit:cover; display:block;}
+.video-thumb{display:flex; align-items:center; justify-content:center; background:linear-gradient(145deg,var(--indigo),var(--purple));}
+.video-play{width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#fff;}
+.photo-del{position:absolute; top:3px; right:3px; width:19px; height:19px; border-radius:50%; background:rgba(0,0,0,.55); color:#fff; display:flex; align-items:center; justify-content:center; padding:0; backdrop-filter:blur(2px);}
+.photo-add{width:74px; height:74px; border-radius:13px; border:1.6px dashed var(--sep); display:flex; align-items:center; justify-content:center; color:var(--ink-muted); flex:none; background:none;}
+.photo-add:active{transform:scale(.94);}
+.photo-add input{display:none;}
+
+/* ===================== EXPANDABLE DETAIL / MAP / CHECKLIST ===================== */
+.row-expand{background:none; color:var(--ink-muted); width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none;}
+.row-expand svg{transition:transform .2s;}
+.row-expand.open svg{transform:rotate(180deg);}
+.row-detail{flex-basis:100%; padding:14px 0 2px; border-top:1px solid var(--sep-op); margin-top:12px;}
+.map-link{display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:var(--blue); background:rgba(0,122,255,.1); padding:6px 12px; border-radius:99px;}
+.checklist{margin-top:12px; display:flex; flex-direction:column; gap:7px;}
+.check-item{display:flex; align-items:center; gap:10px; font-size:13.5px;}
+.check-item span{flex:1;}
+.check-item span.done{color:var(--ink-muted); text-decoration:line-through;}
+.check-add input{padding:8px 11px; font-size:13.5px; margin-top:4px;}
+.row-full{width:100%;}
+
+/* ===================== HISTÓRIA (livro paginado) ===================== */
+.book-frame{background:var(--surface); border-radius:24px; box-shadow:var(--shadow-lg); border:1px solid var(--sep-op); overflow:hidden;
+  background-image:linear-gradient(90deg, rgba(0,0,0,.035) 0%, transparent 2.5%, transparent 97.5%, rgba(0,0,0,.035) 100%);}
+.book-page{padding:30px 26px 10px; min-height:360px; display:flex; flex-direction:column; animation:pageTurn .35s cubic-bezier(.16,1,.3,1);}
+@keyframes pageTurn{from{opacity:0; transform:translateX(10px);} to{opacity:1; transform:none;}}
+.book-page-cover{align-items:center; justify-content:center; text-align:center; min-height:400px;
+  background:linear-gradient(160deg,rgba(var(--pink-rgb),.14),rgba(var(--indigo-rgb),.1));}
+.book-page-cover .icon{width:36px;height:36px;color:var(--pink); margin-bottom:12px;}
+.book-page-cover h1{font-size:26px; font-weight:800; letter-spacing:-0.02em;}
+.book-page-cover p{font-size:13.5px; color:var(--ink-muted); margin-top:8px; max-width:280px;}
+.chapter-top{display:flex; align-items:center; justify-content:space-between;}
+.chapter-num{font-size:12px; font-weight:800; color:var(--pink); letter-spacing:.08em; text-transform:uppercase;}
+.book-page h3{font-size:20px; font-weight:800; margin-top:6px; letter-spacing:-0.01em;}
+.book-page p{font-size:14.5px; line-height:1.65; color:var(--ink2); margin-top:10px; white-space:pre-wrap; font-style:italic;}
+.book-nav{display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-top:1px solid var(--sep-op); background:var(--bg-elevated);}
+.book-nav button{width:38px; height:38px; border-radius:50%; background:var(--surface2); display:flex; align-items:center; justify-content:center; color:var(--ink);}
+.book-nav button:disabled{opacity:.25;}
+.book-prev-btn .icon{transform:rotate(180deg);}
+.book-page-count{font-size:12.5px; font-weight:700; color:var(--ink-muted); font-variant-numeric:tabular-nums;}
+.book-photos{justify-content:flex-start;}
+.book-photos-empty{font-size:12.5px; color:var(--ink-muted); margin-top:12px; text-align:center;}
+
+/* ===================== ÁLBUM ===================== */
+.album-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px;}
+.album-tile{position:relative; aspect-ratio:1; border-radius:16px; overflow:hidden; background:var(--surface); box-shadow:var(--shadow-sm); border:1px solid var(--sep-op);}
+.album-tile img{width:100%; height:100%; object-fit:cover; display:block;}
+.album-tile.video-thumb{display:flex; align-items:center; justify-content:center; background:linear-gradient(145deg,var(--indigo),var(--purple));}
+.album-add{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; border:1.6px dashed var(--sep); color:var(--ink-muted); background:none;}
+.album-add input{display:none;}
+.album-add span{font-size:11.5px; font-weight:700;}
+
+/* ===================== COMPLAINTS ===================== */
+.complaint{padding:16px;}
+.complaint-head{display:flex; align-items:center; gap:9px; margin-bottom:8px;}
+.complaint-text{font-size:14.5px; line-height:1.45; color:var(--ink);}
+.complaint-response{margin-top:10px; padding:10px 12px; background:var(--surface2); border-radius:10px; font-size:13.5px; border-left:3px solid var(--green);}
+.reply-box{margin-top:10px; display:none;}
+.reply-box.open{display:block;}
+
+/* ===================== ONBOARD / SETTINGS MODAL ===================== */
+.onboard, .intro{position:fixed; inset:0; z-index:100;}
+.onboard{display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.45); backdrop-filter:blur(8px); padding:20px;}
+.onboard-card{background:var(--surface); border-radius:var(--radius-xl); padding:30px 26px; max-width:360px; width:100%; box-shadow:var(--shadow-lg); animation:popIn .3s cubic-bezier(.16,1,.3,1);}
+.onboard-card h2{font-size:21px; font-weight:800; margin-bottom:6px;}
+.onboard-card p{font-size:13.5px; color:var(--ink-muted); margin-bottom:18px;}
+.onboard-card form{display:flex; flex-direction:column; gap:12px;}
+
+/* ===================== INTRO ===================== */
+.intro{background:radial-gradient(130% 100% at 50% 0%, #2a1630 0%, #150a1c 45%, #0a0710 100%); display:flex; align-items:center; justify-content:center; overflow:hidden;}
+.intro-content{position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; width:100%; max-width:420px; padding:30px; text-align:center;}
+.bouquet-stage{--p:0; position:relative; width:260px; height:300px; margin-bottom:6px; touch-action:none; cursor:grab;}
+.bouquet-stage.dragging{cursor:grabbing;}
+.bouquet-svg{width:100%; height:100%; display:block; overflow:visible;}
+.flower{transform-box:fill-box; transform-origin:center; transform:scale(calc(.22 + var(--p) * .78)) rotate(calc((1 - var(--p)) * -16deg)); transition:transform .05s linear;}
+.leaf{opacity:calc(.5 + var(--p)*.5); transform:scale(calc(.5 + var(--p)*.5)); transform-box:fill-box; transform-origin:center;}
+.wrap-flap{position:absolute; left:50%; bottom:-4%; width:196px; height:168px; margin-left:-98px;
+  background:linear-gradient(145deg,#f6ecd8,#eaceA0 50%,#d9b87d);
+  clip-path:polygon(50% 1%, 67% 4%, 82% 15%, 93% 36%, 99% 64%, 92% 86%, 78% 98%, 60% 100%, 40% 100%, 22% 98%, 8% 86%, 1% 64%, 7% 36%, 18% 15%, 33% 4%);
+  transform:translateX(calc(var(--p) * 160%)) rotate(calc(var(--p) * -22deg)); opacity:calc(1 - var(--p)*1.1);
+  box-shadow:0 14px 34px rgba(0,0,0,.4); pointer-events:none;}
+.wrap-flap::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(115deg, rgba(120,84,30,.16) 0 2px, transparent 2px 13px);
+  clip-path:inherit; mix-blend-mode:multiply; opacity:.55;}
+.ribbon{position:absolute; left:50%; top:58%; width:112px; height:19px; margin-left:-56px; background:linear-gradient(180deg,#ff5b84,var(--pink)); border-radius:3px;
+  transform:translateX(calc(var(--p) * -160%)) rotate(calc(var(--p) * 26deg)); opacity:calc(1 - var(--p)*1.2); box-shadow:0 4px 12px rgba(0,0,0,.3); pointer-events:none;}
+.ribbon .bow-loop{position:absolute; top:-15px; width:36px; height:28px; background:linear-gradient(180deg,#ff5b84,var(--pink)); border-radius:60% 60% 55% 10%;}
+.ribbon .bow-loop.left{left:16px; transform:rotate(-22deg);}
+.ribbon .bow-loop.right{right:16px; transform:rotate(22deg) scaleX(-1);}
+.ribbon .bow-knot{position:absolute; left:50%; top:-8px; width:17px; height:17px; margin-left:-8.5px; border-radius:50%; background:#d6204e; box-shadow:inset 0 -2px 3px rgba(0,0,0,.25);}
+.intro-hint{color:rgba(255,255,255,.75); font-size:13.5px; font-weight:600; letter-spacing:.02em; display:flex; align-items:center; gap:6px; transition:opacity .3s;}
+.intro-hint .icon{width:15px;height:15px; animation:nudge 1.4s ease-in-out infinite;}
+@keyframes nudge{0%,100%{transform:translateX(0);}50%{transform:translateX(7px);}}
+.intro-tap{background:none;border:none;color:rgba(255,255,255,.55);font-size:12px;font-weight:600;text-decoration:underline;margin-top:10px;}
+.intro-text{margin-top:14px; animation:fadeUp .6s cubic-bezier(.16,1,.3,1);}
+@keyframes fadeUp{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+.intro-text h1{font-size:25px; font-weight:800; color:#fff; letter-spacing:-0.02em; line-height:1.25;}
+.intro-text p{font-size:14px; color:rgba(255,255,255,.72); margin:10px 0 20px; line-height:1.5;}
+.intro-text strong{color:#fff;}
+.intro-skip{position:absolute; top:18px; right:18px; background:rgba(255,255,255,.1); border:none; color:rgba(255,255,255,.7); font-size:12.5px; font-weight:600; padding:7px 13px; border-radius:99px;}
+.petal{position:fixed; width:15px;height:19px; border-radius:50% 0 50% 50%; pointer-events:none; z-index:120; opacity:0;
+  animation:petalFly var(--dur,1100ms) cubic-bezier(.16,1,.3,1) var(--delay,0ms) forwards;}
+@keyframes petalFly{0%{opacity:0; transform:translate(0,0) rotate(0deg) scale(.5);}10%{opacity:1;}100%{opacity:0; transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(1);}}
+
+/* ===================== TOAST ===================== */
+.toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(0); z-index:200;
+  background:rgba(28,28,30,.92); color:#fff; padding:11px 18px; border-radius:99px; font-size:13.5px; font-weight:600;
+  box-shadow:var(--shadow-lg); backdrop-filter:blur(10px); max-width:88vw; text-align:center;}
+.toast.show{animation:toastIn .25s cubic-bezier(.16,1,.3,1);}
+@keyframes toastIn{from{opacity:0; transform:translateX(-50%) translateY(14px);} to{opacity:1; transform:translateX(-50%) translateY(0);}}
+
+@media (prefers-reduced-motion:reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+</style>
+
+<div class="intro" id="intro">
+  <button class="intro-skip" id="introSkip">pular</button>
+  <div class="intro-content">
+    <div class="bouquet-stage" id="bouquetStage">
+      <svg class="bouquet-svg" id="bouquetSvg" viewBox="0 0 260 300"></svg>
+      <div class="wrap-flap" id="wrapFlap"></div>
+      <div class="ribbon" id="ribbon">
+        <span class="bow-loop left"></span>
+        <span class="bow-loop right"></span>
+        <span class="bow-knot"></span>
+      </div>
+    </div>
+    <p class="intro-hint" id="introHint">
+      <span>arraste o buquê para abrir</span>
+      <span class="icon" id="hintArrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </p>
+    <button class="intro-tap" id="introTap">ou toque aqui para abrir</button>
+    <div class="intro-text hidden" id="introText">
+      <h1>já que já somos namorados…</h1>
+      <p>agora vocês dois têm o <strong>teamo.app</strong> — metas, viagens, boas mesas, ideias e menos mal-entendidos, tudo num só lugar.</p>
+      <button class="btn btn-primary" id="introEnter">Entrar no teamo.app</button>
+    </div>
+  </div>
+</div>
+
+<div class="onboard hidden" id="onboard">
+  <div class="onboard-card">
+    <h2>Como você se chama?</h2>
+    <p>Isso ajuda a saber quem fez o quê por aqui. Cada um escolhe o próprio nome no seu aparelho.</p>
+    <form id="onboardForm">
+      <input class="field" id="onboardName" type="text" maxlength="24" placeholder="Seu primeiro nome" autocomplete="given-name" required>
+      <button type="submit" class="btn btn-primary">Começar</button>
+    </form>
+  </div>
+</div>
+
+<div class="app hidden" id="app">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="mark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5s-7.5-4.6-9.8-9.1C.7 8 2.2 4.5 5.7 3.8c2-.4 3.9.6 4.9 2.3 1-1.7 2.9-2.7 4.9-2.3 3.5.7 5 4.2 3.5 7.6C19.5 15.9 12 20.5 12 20.5Z"/></svg></div>
+      <span>teamo.</span>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav"></nav>
+    <div class="sidebar-footer">
+      <button class="sidebar-footer-btn" id="replayIntro">
+        <span class="icon" style="width:15px;height:15px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.8-9.1C.7 8 2.2 4.5 5.7 3.8c2-.4 3.9.6 4.9 2.3 1-1.7 2.9-2.7 4.9-2.3 3.5.7 5 4.2 3.5 7.6C19.5 15.9 12 20.5 12 20.5Z"/></svg></span>
+        Reviver abertura
+      </button>
+      <div class="sidebar-user" id="sidebarUser"></div>
+      <button class="sidebar-footer-btn" data-nav="config">
+        <span class="icon" style="width:15px;height:15px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v3M12 18.2v3M4.3 4.3l2.1 2.1M17.6 17.6l2.1 2.1M2.8 12h3M18.2 12h3M4.3 19.7l2.1-2.1M17.6 6.4l2.1-2.1"/></svg></span>
+        Configurações
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topnav">
+      <h1 id="pageTitle">Início</h1>
+      <div class="topnav-right" id="topnavRight"></div>
+    </header>
+    <main class="view" id="view"></main>
+  </div>
+
+  <nav class="tabbar" id="tabbar"></nav>
+  <div class="sheet-backdrop hidden" id="moreBackdrop"></div>
+  <div class="more-sheet hidden" id="moreSheet">
+    <div class="sheet-handle"></div>
+    <div class="list" id="moreList"></div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script type="module">
+/* ===================== ICONS ===================== */
+const ICONS = {
+  home:'<path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9.5a.5.5 0 0 0 .5.5H10v-6h4v6h3.5a.5.5 0 0 0 .5-.5V10"/>',
+  target:'<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+  plane:'<path d="M21 3 3 10.3l6.8 2.1 2 6.8L21 3Z"/><path d="M12.4 13.6 21 3"/>',
+  fork:'<path d="M7.3 3v6.2a2 2 0 0 0 4 0V3M9.3 10.5V21"/><path d="M16.3 3c-1.1 1.3-1.5 3-1.5 4.7 0 1.6.6 2.4 1.5 2.9V21"/>',
+  bulb:'<path d="M9.3 18.3h5.4M10.3 21h3.4"/><path d="M12 3.2a6 6 0 0 0-3.4 11c.6.5.9 1.2.9 2.1h5c0-.9.3-1.6.9-2.1a6 6 0 0 0-3.4-11Z"/>',
+  bubble:'<path d="M4 5.2h16v11.3H9.3l-4 3.8V5.2Z"/><path d="M12 8.6v3.6"/><circle cx="12" cy="14.6" r="1" fill="currentColor" stroke="none"/>',
+  medal:'<circle cx="12" cy="9" r="5.4"/><path d="M8.3 13.6 6 21l6-3.1 6 3.1-2.3-7.4"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v3M12 18.2v3M4.3 4.3l2.1 2.1M17.6 17.6l2.1 2.1M2.8 12h3M18.2 12h3M4.3 19.7l2.1-2.1M17.6 6.4l2.1-2.1"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  check:'<path d="M5 13l4 4L19 7"/>',
+  trash:'<path d="M4.5 7h15M9.5 7V4.3a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V7M6.5 7l1 13.2h9l1-13.2"/>',
+  calendar:'<rect x="3.5" y="5.2" width="17" height="15.2" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  heart:'<path d="M12 20.5s-7.5-4.6-9.8-9.1C.7 8 2.2 4.5 5.7 3.8c2-.4 3.9.6 4.9 2.3 1-1.7 2.9-2.7 4.9-2.3 3.5.7 5 4.2 3.5 7.6C19.5 15.9 12 20.5 12 20.5Z"/>',
+  sparkle:'<path d="M12 3l1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3Z"/>',
+  close:'<path d="M6 6l12 12M18 6 6 18"/>',
+  coin:'<circle cx="12" cy="12" r="8.5"/><path d="M9.3 14.3c.4.9 1.4 1.4 2.7 1.4 1.8 0 2.8-.9 2.8-2 0-3-5.6-1.4-5.6-4.3 0-1.1 1-2 2.8-2 1.3 0 2.3.5 2.7 1.4M12 7v10"/>',
+  seed:'<path d="M12 21c-4-.3-7-3.7-6.4-8C6.2 8.4 9.4 5.7 13.6 5c3.2-.5 5.9 1.2 6.4 4 .6 3.4-2.6 6.4-6 6.8M12 21c.4-3 2.4-5.4 5.3-6.3"/>',
+  sprout:'<path d="M12 21v-9"/><path d="M12 12C7 12 5 8 5 5c3.5 0 6 1.6 7 4 1-2.4 3.5-4 7-4 0 3-2 7-7 7Z"/>',
+  flower:'<circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/><path d="M12 5.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 1 1 0-5.6ZM12 13.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 1 1 0-5.6ZM15.8 8.2a2.8 2.8 0 1 1 3.9 3.9 2.8 2.8 0 1 1-3.9-3.9ZM4.3 12.1a2.8 2.8 0 1 1 3.9 3.9 2.8 2.8 0 1 1-3.9-3.9Z"/>',
+  bouquetSmall:'<path d="M12 20.5s-7.5-4.6-9.8-9.1C.7 8 2.2 4.5 5.7 3.8c2-.4 3.9.6 4.9 2.3 1-1.7 2.9-2.7 4.9-2.3 3.5.7 5 4.2 3.5 7.6C19.5 15.9 12 20.5 12 20.5Z"/>',
+  chat:'<path d="M4 5.2h16v11.3H9.3l-4 3.8V5.2Z"/>',
+  starFull:'<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.2-4.1 5.8-.8L12 3.6Z"/>',
+  book:'<path d="M12 6.2c-1.9-1.5-4.6-2.1-7-1.9v12.4c2.4-.2 5.1.4 7 1.9 1.9-1.5 4.6-2.1 7-1.9V4.3c-2.4-.2-5.1.4-7 1.9Z"/><path d="M12 6.2v12.4"/>',
+  camera:'<path d="M4 8.5h3.2L8.6 6h6.8l1.4 2.5H20a1 1 0 0 1 1 1v8.8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.3" r="3.4"/>',
+  mapPin:'<path d="M12 21.2s7-6.6 7-12.2a7 7 0 0 0-14 0c0 5.6 7 12.2 7 12.2Z"/><circle cx="12" cy="9" r="2.3"/>',
+  chevDown:'<path d="M6 9.5 12 15l6-5.5"/>',
+  play:'<path d="M8 5.3v13.4l11-6.7-11-6.7Z"/>',
+  pencil:'<path d="M15.7 4.6 19.4 8.3 8.4 19.3 3.9 20.1l.8-4.5 11-11Z"/><path d="M13.2 7.1l3.7 3.7"/>',
+  more:'<circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+  chevRight:'<path d="M9 6l6 6-6 6"/>',
+  image:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="8.3" cy="9.3" r="1.6" fill="currentColor" stroke="none"/><path d="M4 16.3l4.3-4.3 3 3 3.3-3.8 5.4 5.3"/>'
+};
+function icon(name, size){ return `<span class="icon" style="${size?`width:${size}px;height:${size}px`:''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]||''}</svg></span>`; }
+
+/* ===================== HELPERS ===================== */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function uid(){ return 'id'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+const BRL = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+function money(n){ return BRL.format(Number(n)||0); }
+function fmtDate(iso){ if(!iso) return ''; const d=new Date(iso+'T00:00:00'); if(isNaN(d)) return ''; return new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',year:'numeric'}).format(d); }
+function timeAgo(iso){
+  if(!iso) return '';
+  const diff = Date.now() - new Date(iso).getTime();
+  const m = Math.floor(diff/60000);
+  if(m<1) return 'agora';
+  if(m<60) return `há ${m} min`;
+  const h = Math.floor(m/60);
+  if(h<24) return `há ${h}h`;
+  const d = Math.floor(h/24);
+  if(d<30) return `há ${d}d`;
+  const mo = Math.floor(d/30);
+  if(mo<12) return `há ${mo}m`;
+  return `há ${Math.floor(mo/12)}a`;
+}
+function daysUntil(iso){ if(!iso) return null; const t=new Date(iso+'T00:00:00').getTime(); return Math.ceil((t-Date.now())/86400000); }
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.remove('hidden'); t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t=setTimeout(()=>t.classList.add('hidden'), 2600);
+}
+function animateCount(el, target, isMoney){
+  const dur=800, start=performance.now(), from=0;
+  function step(now){
+    const p=Math.min(1,(now-start)/dur); const eased=1-Math.pow(1-p,3);
+    const val=from+(target-from)*eased;
+    el.textContent = isMoney? money(val) : Math.round(val).toLocaleString('pt-BR');
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ===================== DATA LAYER ===================== */
+class Store{
+  constructor(){ this.db=null; this.mode='local'; this.listeners={}; this.local=this._loadLocal(); }
+  async init(){
+    try{ this.db = await claude.use('db'); }catch(e){ this.db=null; }
+    this.mode = this.db ? 'db' : 'local';
+  }
+  _loadLocal(){ try{ return JSON.parse(localStorage.getItem('teamo_local_db')||'{}'); }catch(e){ return {}; } }
+  _saveLocal(){ localStorage.setItem('teamo_local_db', JSON.stringify(this.local)); }
+  _notify(col){ (this.listeners[col]||[]).forEach(cb=>cb((this.local[col]||[]).slice())); }
+  watch(col, cb){
+    if(this.mode==='db'){
+      return this.db.collection(col).onSnapshot(
+        snap=>cb(snap.docs.map(d=>({id:d.id, ...d.data()}))),
+        err=>{ console.error(err); toast('Não foi possível carregar os dados agora.'); }
+      );
+    }
+    this.local[col] = this.local[col]||[];
+    cb(this.local[col].slice());
+    (this.listeners[col] ||= []).push(cb);
+    return ()=>{ this.listeners[col]=(this.listeners[col]||[]).filter(f=>f!==cb); };
+  }
+  async add(col, data){
+    try{
+      if(this.mode==='db'){ await this.db.collection(col).add(data); }
+      else { this.local[col]=this.local[col]||[]; this.local[col].unshift({id:uid(), ...data}); this._saveLocal(); this._notify(col); }
+    }catch(e){ this._writeError(e); }
+  }
+  async update(col,id,data){
+    try{
+      if(this.mode==='db'){ await this.db.collection(col).doc(id).update(data); }
+      else { const arr=this.local[col]||[]; const it=arr.find(x=>x.id===id); if(it) Object.assign(it,data); this._saveLocal(); this._notify(col); }
+    }catch(e){ this._writeError(e); }
+  }
+  async remove(col,id){
+    try{
+      if(this.mode==='db'){ await this.db.collection(col).doc(id).delete(); }
+      else { this.local[col]=(this.local[col]||[]).filter(x=>x.id!==id); this._saveLocal(); this._notify(col); }
+    }catch(e){ this._writeError(e); }
+  }
+  watchSettings(cb){
+    if(this.mode==='db'){
+      return this.db.doc('settings/main').onSnapshot(
+        snap=>cb(snap.exists? snap.data() : {}),
+        err=>console.error(err)
+      );
+    }
+    cb(this.local.settings_main || {});
+    (this.listeners['__settings'] ||= []).push(cb);
+    return ()=>{ this.listeners['__settings']=(this.listeners['__settings']||[]).filter(f=>f!==cb); };
+  }
+  async setSettings(data){
+    try{
+      if(this.mode==='db'){
+        const ref=this.db.doc('settings/main');
+        const snap=await ref.get();
+        await ref.set({...(snap.exists?snap.data():{}), ...data});
+      } else {
+        this.local.settings_main = {...(this.local.settings_main||{}), ...data};
+        this._saveLocal();
+        (this.listeners['__settings']||[]).forEach(cb=>cb(this.local.settings_main));
+      }
+    }catch(e){ this._writeError(e); }
+  }
+  _writeError(e){
+    console.error(e);
+    if(e && e.code==='invalid_argument'){
+      toast('Sem permissão para editar aqui — peça para ser adicionada(o) como colaboradora(o).');
+    } else {
+      toast('Não foi possível salvar agora. Tenta de novo em instantes.');
+    }
+  }
+}
+const store = new Store();
+
+/* ===================== STATE ===================== */
+const state = { goals:[], trips:[], restaurants:[], ideas:[], complaints:[], media:[], chapters:[], settings:{}, section:'dashboard', ready:false,
+  expandedTrips:new Set(), expandedRest:new Set(), editing:new Set(), bookPage:0 };
+function editKey(col,id){ return col+':'+id; }
+let assetsApi = null;
+const NAV = [
+  {key:'dashboard', label:'Início', icon:'home'},
+  {key:'historia', label:'História', icon:'book'},
+  {key:'album', label:'Álbum', icon:'image'},
+  {key:'metas', label:'Metas', icon:'target'},
+  {key:'viagens', label:'Viagens', icon:'plane'},
+  {key:'restaurantes', label:'Restaurantes', icon:'fork'},
+  {key:'ideias', label:'Ideias', icon:'bulb'},
+  {key:'reclamacoes', label:'Conversas', icon:'bubble'},
+  {key:'recompensas', label:'Recompensas', icon:'medal'},
+];
+function mapLink(query){ return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query); }
+function mediaTile(m){
+  return m.kind==='video' ? `
+    <div class="album-tile video-thumb">
+      <a class="video-play" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${icon('play',26)}</a>
+      <button class="photo-del" data-action="del-media" data-id="${m.id}">${icon('close',12)}</button>
+    </div>` : `
+    <div class="album-tile">
+      <img src="/_blob/${esc(m.assetId)}" loading="lazy" alt="">
+      <button class="photo-del" data-action="del-media" data-id="${m.id}">${icon('close',12)}</button>
+    </div>`;
+}
+function mediaGrid(targetType, targetId, emptyText){
+  const items = state.media.filter(m=>m.targetType===targetType && m.targetId===targetId).sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
+  return `<div class="album-grid">
+    ${items.map(mediaTile).join('')}
+    <label class="album-tile album-add" title="Adicionar foto">
+      ${icon('camera',24)}<span>Foto</span>
+      <input type="file" accept="image/*" data-target-type="${targetType}" data-target-id="${targetId}">
+    </label>
+    <button type="button" class="album-tile album-add" data-action="add-video" data-target-type="${targetType}" data-target-id="${targetId}">
+      ${icon('play',24)}<span>Vídeo</span>
+    </button>
+  </div>
+  ${items.length? '' : `<p class="book-photos-empty">${esc(emptyText||'Toque em “Foto” para guardar as imagens desse momento.')}</p>`}`;
+}
+function mediaStrip(targetType, targetId){
+  const items = state.media.filter(m=>m.targetType===targetType && m.targetId===targetId).sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
+  return `<div class="photo-strip">
+    ${items.map(m=> m.kind==='video' ? `
+      <div class="photo-thumb video-thumb">
+        <a class="video-play" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">${icon('play',22)}</a>
+        <button class="photo-del" data-action="del-media" data-id="${m.id}">${icon('close',11)}</button>
+      </div>` : `
+      <div class="photo-thumb">
+        <img src="/_blob/${esc(m.assetId)}" loading="lazy" alt="">
+        <button class="photo-del" data-action="del-media" data-id="${m.id}">${icon('close',11)}</button>
+      </div>`).join('')}
+    <label class="photo-add" title="Adicionar foto">
+      ${icon('camera',18)}
+      <input type="file" accept="image/*" data-target-type="${targetType}" data-target-id="${targetId}">
+    </label>
+    <button type="button" class="photo-add" data-action="add-video" data-target-type="${targetType}" data-target-id="${targetId}" title="Adicionar link de vídeo">
+      ${icon('play',18)}
+    </button>
+  </div>`;
+}
+
+function myName(){ return localStorage.getItem('teamo_name') || 'Você'; }
+function initials(name){ return (name||'?').trim().slice(0,2).toUpperCase(); }
+
+/* ===================== ROUTER / NAV ===================== */
+function renderNav(){
+  const counts = {
+    metas: state.goals.filter(g=>!g.done).length,
+    viagens: state.trips.filter(t=>t.status!=='feita').length,
+    reclamacoes: state.complaints.filter(c=>c.status!=='resolvida').length,
+    ideias: state.ideas.filter(i=>!i.done).length,
+  };
+  document.getElementById('sidebarNav').innerHTML = NAV.map(n=>`
+    <button class="nav-item ${n.key===state.section?'active':''}" data-nav="${n.key}">
+      ${icon(n.icon)}<span>${n.label}</span>
+      ${counts[n.key]?`<span class="count">${counts[n.key]}</span>`:''}
+    </button>`).join('');
+  const primaryKeys = ['dashboard','historia','metas','viagens'];
+  const primaryTabs = NAV.filter(n=>primaryKeys.includes(n.key));
+  const secondaryTabs = NAV.filter(n=>!primaryKeys.includes(n.key));
+  const moreActive = secondaryTabs.some(n=>n.key===state.section) || state.section==='config';
+  document.getElementById('tabbar').innerHTML = primaryTabs.map(n=>`
+    <button class="tab-item ${n.key===state.section?'active':''}" data-nav="${n.key}">
+      ${icon(n.icon)}<span>${n.label}</span>
+    </button>`).join('') + `
+    <button class="tab-item ${moreActive?'active':''}" data-action="open-more">
+      ${icon('more')}<span>Mais</span>
+    </button>`;
+  document.getElementById('moreList').innerHTML = secondaryTabs.map(n=>`
+    <button class="row more-row" data-nav="${n.key}">
+      <div class="row-icon-plain">${icon(n.icon)}</div>
+      <div class="row-main"><div class="row-title">${n.label}</div></div>
+      ${icon('chevRight',16)}
+    </button>`).join('') + `
+    <button class="row more-row" data-nav="config">
+      <div class="row-icon-plain">${icon('gear')}</div>
+      <div class="row-main"><div class="row-title">Configurações</div></div>
+      ${icon('chevRight',16)}
+    </button>
+    <button class="row more-row" id="moreReplay">
+      <div class="row-icon-plain">${icon('bouquetSmall')}</div>
+      <div class="row-main"><div class="row-title">Reviver abertura</div></div>
+    </button>`;
+  document.getElementById('sidebarUser').innerHTML = `<div class="avatar">${esc(initials(myName()))}</div><div class="name">${esc(myName())}</div>`;
+  const titles = {dashboard:'Início', historia:'Nossa história', album:'Álbum', metas:'Metas financeiras', viagens:'Viagens', restaurantes:'Restaurantes', ideias:'Ideias & melhorias', reclamacoes:'Conversas', recompensas:'Recompensas', config:'Configurações'};
+  document.getElementById('pageTitle').textContent = titles[state.section] || '';
+  document.getElementById('topnavRight').innerHTML = `<button class="btn-icon settings-gear" data-nav="config">${icon('gear')}</button>`;
+}
+function openMore(){ document.getElementById('moreBackdrop').classList.remove('hidden'); document.getElementById('moreSheet').classList.remove('hidden'); }
+function closeMore(){ document.getElementById('moreBackdrop').classList.add('hidden'); document.getElementById('moreSheet').classList.add('hidden'); }
+document.addEventListener('click', e=>{
+  const navBtn = e.target.closest('[data-nav]');
+  if(navBtn){ state.section = navBtn.dataset.nav; if(navBtn.dataset.nav==='historia') state.bookPage=0; render(); window.scrollTo(0,0); closeMore(); }
+  const replay = e.target.closest('#replayIntro, #moreReplay');
+  if(replay){ closeMore(); document.getElementById('intro').classList.remove('hidden'); resetIntro(); }
+  if(e.target.closest('[data-action="open-more"]')) openMore();
+  if(e.target.closest('#moreBackdrop')) closeMore();
+});
+
+function render(){
+  renderNav();
+  const v = document.getElementById('view');
+  if(state.section==='dashboard') v.innerHTML = renderDashboard();
+  else if(state.section==='historia') v.innerHTML = renderHistoria();
+  else if(state.section==='album') v.innerHTML = renderAlbum();
+  else if(state.section==='metas') v.innerHTML = renderGoals();
+  else if(state.section==='viagens') v.innerHTML = renderTrips();
+  else if(state.section==='restaurantes') v.innerHTML = renderRestaurants();
+  else if(state.section==='ideias') v.innerHTML = renderIdeas();
+  else if(state.section==='reclamacoes') v.innerHTML = renderComplaints();
+  else if(state.section==='recompensas') v.innerHTML = renderRewards();
+  else if(state.section==='config') v.innerHTML = renderConfig();
+  wireSection();
+  animateRings();
+  v.querySelectorAll('[data-countup]').forEach(el=>{
+    const t=parseFloat(el.dataset.countup); animateCount(el, t, el.dataset.money==='1');
+  });
+}
+
+/* ===================== POINTS / ACHIEVEMENTS ===================== */
+function computePoints(){
+  const goalsDone = state.goals.filter(g=>g.done).length;
+  const tripsDone = state.trips.filter(t=>t.status==='feita').length;
+  const restVisited = state.restaurants.filter(r=>r.status==='visitado').length;
+  const complaintsResolved = state.complaints.filter(c=>c.status==='resolvida').length;
+  const points = goalsDone*50 + tripsDone*100 + restVisited*10 + complaintsResolved*20;
+  return {goalsDone, tripsDone, restVisited, complaintsResolved, points};
+}
+const TIERS = [
+  {min:0, key:'semente', label:'Semente', icon:'seed', color1:'#8E8E93', color2:'#636366'},
+  {min:100, key:'broto', label:'Broto', icon:'sprout', color1:'#34C759', color2:'#248A3D'},
+  {min:300, key:'flor', label:'Flor', icon:'flower', color1:'#FF2D55', color2:'#BF5AF2'},
+  {min:600, key:'buque', label:'Buquê Completo', icon:'bouquetSmall', color1:'#FF9500', color2:'#FF2D55'},
+  {min:1000, key:'jardim', label:'Jardim Secreto', icon:'sparkle', color1:'#5856D6', color2:'#32ADE6'},
+];
+function currentTier(points){
+  let t=TIERS[0]; for(const x of TIERS){ if(points>=x.min) t=x; } return t;
+}
+function nextTier(points){ return TIERS.find(t=>t.min>points) || null; }
+
+function badgeDefs(stats){
+  return [
+    {name:'Primeira meta', crit:'Conclua 1 meta financeira', unlocked:stats.goalsDone>=1, icon:'target', c1:'#FF2D55', c2:'#BF5AF2'},
+    {name:'Trio de metas', crit:'Conclua 3 metas financeiras', unlocked:stats.goalsDone>=3, icon:'target', c1:'#BF5AF2', c2:'#5856D6'},
+    {name:'Primeira viagem', crit:'Marque 1 viagem como feita', unlocked:stats.tripsDone>=1, icon:'plane', c1:'#007AFF', c2:'#32ADE6'},
+    {name:'Clube da boa mesa', crit:'Visite 5 restaurantes', unlocked:stats.restVisited>=5, icon:'fork', c1:'#FF9500', c2:'#FFD60A'},
+    {name:'Paz restaurada', crit:'Resolva 1 conversa difícil', unlocked:stats.complaintsResolved>=1, icon:'heart', c1:'#34C759', c2:'#30D158'},
+    {name:'Comunicação em dia', crit:'Resolva 10 conversas', unlocked:stats.complaintsResolved>=10, icon:'heart', c1:'#30D158', c2:'#007AFF'},
+  ];
+}
+
+/* ===================== RINGS ===================== */
+const RING_R = [58,44,30];
+function ringsMarkup(ratios){
+  ratios = ratios || [0,0,0];
+  const colors=['var(--pink)','var(--green)','var(--indigo)'];
+  return `<div class="rings-wrap"><svg viewBox="0 0 140 140">
+    ${RING_R.map((r,i)=>{
+      const c=2*Math.PI*r;
+      return `<circle class="ring-track" cx="70" cy="70" r="${r}" stroke="${colors[i]}" stroke-opacity=".16" stroke-width="11"/>
+      <circle class="ring-progress" data-ring="${i}" data-ratio="${ratios[i]}" data-circ="${c}" cx="70" cy="70" r="${r}" stroke="${colors[i]}" stroke-width="11" stroke-dasharray="${c}" stroke-dashoffset="${c}"/>`;
+    }).join('')}
+  </svg></div>`;
+}
+function animateRings(){
+  document.querySelectorAll('.ring-progress').forEach(el=>{
+    const ratio = parseFloat(el.dataset.ratio||'0');
+    const circ = parseFloat(el.dataset.circ);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      el.style.strokeDashoffset = (circ - circ*Math.min(1,Math.max(0,ratio))).toString();
+    }));
+  });
+}
+
+/* ===================== DASHBOARD ===================== */
+function renderDashboard(){
+  const goals=state.goals, trips=state.trips, rest=state.restaurants, ideas=state.ideas, complaints=state.complaints;
+  const goalTarget = goals.reduce((s,g)=>s+(Number(g.target)||0),0);
+  const goalCurrent = goals.reduce((s,g)=>s+(Number(g.current)||0),0);
+  const ratioGoals = goalTarget>0 ? goalCurrent/goalTarget : 0;
+  const tripsTotal = trips.length, tripsDone = trips.filter(t=>t.status==='feita').length;
+  const ratioTrips = tripsTotal>0 ? tripsDone/tripsTotal : 0;
+  const compTotal = complaints.length, compResolved = complaints.filter(c=>c.status==='resolvida').length;
+  const ratioComp = compTotal>0 ? compResolved/compTotal : 0;
+
+  const todayISO = new Date().toISOString().slice(0,10);
+  const upcoming = trips.filter(t=>t.status!=='feita' && t.startDate && t.startDate>=todayISO).sort((a,b)=>a.startDate.localeCompare(b.startDate))[0];
+  const dLeft = upcoming ? daysUntil(upcoming.startDate) : null;
+  const now = new Date();
+  const restMonth = rest.filter(r=>r.status==='visitado' && r.visitedAt && new Date(r.visitedAt).getMonth()===now.getMonth() && new Date(r.visitedAt).getFullYear()===now.getFullYear()).length;
+  const ideasOpen = ideas.filter(i=>!i.done).length;
+  const compOpen = complaints.filter(c=>c.status!=='resolvida').length;
+  const stats = computePoints();
+  const tier = currentTier(stats.points);
+
+  let together = '';
+  if(state.settings.togetherSince){
+    const days = Math.floor((Date.now()-new Date(state.settings.togetherSince+'T00:00:00').getTime())/86400000);
+    if(days>=0) together = `${icon('heart')} ${days.toLocaleString('pt-BR')} dias juntos`;
+  }
+
+  const activity = buildActivity().slice(0,6);
+
+  return `
+    <div class="hero">
+      <div class="hero-greet">
+        <h1>${esc(state.settings.coupleTitle || 'Olá, dupla 👋')}</h1>
+        <p>${together || 'Defina a data de início lá nas configurações ✦'}</p>
+      </div>
+    </div>
+
+    <div class="card rings-card">
+      ${ringsMarkup([ratioGoals, ratioTrips, ratioComp])}
+      <div class="rings-legend">
+        <div class="legend-item"><span class="legend-dot" style="background:var(--pink)"></span><b>Metas</b> financeiras <span class="pct">${Math.round(ratioGoals*100)}%</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--green)"></span><b>Viagens</b> feitas <span class="pct">${Math.round(ratioTrips*100)}%</span></div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--indigo)"></span><b>Conversas</b> resolvidas <span class="pct">${Math.round(ratioComp*100)}%</span></div>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="card tile">
+        <div class="tile-top"><span class="tile-label">Próxima viagem</span><span class="tile-icon" style="background:rgba(0,122,255,.14);color:var(--blue)">${icon('plane')}</span></div>
+        <div class="tile-num">${upcoming ? (dLeft<=0?'Hoje!':`${dLeft}d`) : '—'}</div>
+        <div class="tile-sub">${upcoming ? esc(upcoming.destination) : 'nenhuma planejada'}</div>
+      </div>
+      <div class="card tile">
+        <div class="tile-top"><span class="tile-label">Restaurantes no mês</span><span class="tile-icon" style="background:rgba(255,149,0,.14);color:var(--orange)">${icon('fork')}</span></div>
+        <div class="tile-num" data-countup="${restMonth}">0</div>
+        <div class="tile-sub">experimentados</div>
+      </div>
+      <div class="card tile">
+        <div class="tile-top"><span class="tile-label">Ideias pendentes</span><span class="tile-icon" style="background:rgba(255,214,10,.16);color:#B8860B">${icon('bulb')}</span></div>
+        <div class="tile-num" data-countup="${ideasOpen}">0</div>
+        <div class="tile-sub">para fazer juntos</div>
+      </div>
+      <div class="card tile">
+        <div class="tile-top"><span class="tile-label">Conversas abertas</span><span class="tile-icon" style="background:rgba(88,86,214,.14);color:var(--indigo)">${icon('bubble')}</span></div>
+        <div class="tile-num" data-countup="${compOpen}">0</div>
+        <div class="tile-sub">${compOpen? 'aguardando resposta':'tudo em dia ✦'}</div>
+      </div>
+      <div class="card tile">
+        <div class="tile-top"><span class="tile-label">Nível do casal</span><span class="tile-icon" style="background:linear-gradient(145deg,${tier.color1},${tier.color2})">${icon(tier.icon,15)}</span></div>
+        <div class="tile-num" data-countup="${stats.points}">0</div>
+        <div class="tile-sub">${esc(tier.label)} · pontos</div>
+      </div>
+    </div>
+
+    <div class="section-head"><h2>Atividade recente</h2></div>
+    <div class="list activity-list">
+      ${activity.length? activity.map(a=>`
+        <div class="row">
+          <div class="row-icon" style="background:${a.color}">${icon(a.icon,16)}</div>
+          <div class="row-main">
+            <div class="row-title">${esc(a.text)}</div>
+          </div>
+          <div class="row-time">${timeAgo(a.date)}</div>
+        </div>`).join('') : `<div class="empty">${icon('sparkle',0)}Nada por aqui ainda — comece adicionando uma meta, viagem ou ideia.</div>`}
+    </div>
+  `;
+}
+function buildActivity(){
+  const items=[];
+  state.goals.forEach(g=>{ if(g.done) items.push({date:g.doneAt||g.createdAt, text:`Meta concluída: ${g.title}`, icon:'target', color:'var(--pink)'}); else items.push({date:g.createdAt, text:`Nova meta: ${g.title}`, icon:'target', color:'var(--pink)'}); });
+  state.trips.forEach(t=>{ if(t.status==='feita') items.push({date:t.doneAt||t.createdAt, text:`Viagem feita: ${t.destination}`, icon:'plane', color:'var(--blue)'}); else items.push({date:t.createdAt, text:`Viagem planejada: ${t.destination}`, icon:'plane', color:'var(--blue)'}); });
+  state.restaurants.forEach(r=>{ if(r.status==='visitado') items.push({date:r.visitedAt||r.createdAt, text:`Visitaram: ${r.name}`, icon:'fork', color:'var(--orange)'}); });
+  state.ideas.forEach(i=>{ if(i.done) items.push({date:i.doneAt||i.createdAt, text:`Ideia realizada: ${i.text}`, icon:'bulb', color:'#B8860B'}); });
+  state.complaints.forEach(c=>{ if(c.status==='resolvida') items.push({date:c.resolvedAt||c.createdAt, text:`Conversa resolvida`, icon:'heart', color:'var(--indigo)'}); else items.push({date:c.createdAt, text:`Nova conversa aberta`, icon:'bubble', color:'var(--indigo)'}); });
+  return items.filter(x=>x.date).sort((a,b)=> new Date(b.date)-new Date(a.date));
+}
+
+/* ===================== GOALS ===================== */
+function renderGoals(){
+  const list = state.goals.slice().sort((a,b)=> (a.done-b.done) || new Date(b.createdAt)-new Date(a.createdAt));
+  return `
+  <div class="section-head"><div><h2>Metas financeiras</h2><div class="sub">Juntem dinheiro para o que importa</div></div>
+    <button class="btn btn-ghost btn-sm" data-toggle="goal-form">${icon('plus',15)} Nova meta</button></div>
+  <form class="add-form" id="goal-form" data-col="goals">
+    <div class="field-row"><div class="field-label">Título</div><input class="field" name="title" required placeholder="Viagem para a praia, casa nova…"></div>
+    <div class="grid-2">
+      <div class="field-row"><div class="field-label">Valor alvo (R$)</div><input class="field" name="target" type="number" min="0" step="0.01" required placeholder="0,00"></div>
+      <div class="field-row"><div class="field-label">Prazo (opcional)</div><input class="field" name="deadline" type="date"></div>
+    </div>
+    <div class="form-actions"><button type="button" class="btn btn-ghost btn-sm" data-toggle="goal-form">Cancelar</button><button class="btn btn-primary btn-sm">Criar meta</button></div>
+  </form>
+  <div class="list">
+    ${list.length? list.map(g=>{
+      const target=Number(g.target)||0, current=Number(g.current)||0;
+      const pct = target>0? Math.min(100, Math.round(current/target*100)) : 0;
+      const editing = state.editing.has(editKey('goals',g.id));
+      return `<div class="row ${g.done?'done':''}">
+        <button class="checkbox ${g.done?'checked':''}" data-action="toggle-goal" data-id="${g.id}">${icon('check')}</button>
+        <div class="row-main">
+          <div class="row-title">${esc(g.title)}</div>
+          <div class="row-sub">${money(current)} de ${money(target)} ${g.deadline?`· até ${fmtDate(g.deadline)}`:''}</div>
+          <div class="progress" style="margin-top:8px;max-width:260px;"><i style="width:${pct}%"></i></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" data-action="contribute" data-id="${g.id}">+ Valor</button>
+        <button class="btn-icon" data-action="toggle-edit" data-col="goals" data-id="${g.id}">${icon('pencil',14)}</button>
+        <button class="btn-icon danger" data-action="delete" data-col="goals" data-id="${g.id}">${icon('trash',15)}</button>
+        ${editing?`<form class="row-detail row-full edit-form" data-col="goals" data-id="${g.id}">
+          <div class="grid-2">
+            <div class="field-row"><div class="field-label">Título</div><input class="field" name="title" value="${esc(g.title)}" required></div>
+            <div class="field-row"><div class="field-label">Valor alvo (R$)</div><input class="field" name="target" type="number" min="0" step="0.01" value="${target}" required></div>
+          </div>
+          <div class="field-row"><div class="field-label">Prazo</div><input class="field" name="deadline" type="date" value="${esc(g.deadline||'')}"></div>
+          <div class="form-actions"><button type="button" class="btn btn-ghost btn-sm" data-action="toggle-edit" data-col="goals" data-id="${g.id}">Cancelar</button><button class="btn btn-primary btn-sm">Salvar</button></div>
+        </form>`:''}
+      </div>`;
+    }).join('') : `<div class="empty">${icon('target',0)}Nenhuma meta ainda. Que tal começar com uma viagem dos sonhos?</div>`}
+  </div>`;
+}
+
+/* ===================== TRIPS ===================== */
+function renderTrips(){
+  const list = state.trips.slice().sort((a,b)=> (a.status==='feita')-(b.status==='feita') || (a.startDate||'').localeCompare(b.startDate||''));
+  return `
+  <div class="section-head"><div><h2>Viagens</h2><div class="sub">Planejadas, em espera ou já vividas</div></div>
+    <button class="btn btn-ghost btn-sm" data-toggle="trip-form">${icon('plus',15)} Nova viagem</button></div>
+  <form class="add-form" id="trip-form" data-col="trips">
+    <div class="field-row"><div class="field-label">Destino</div><input class="field" name="destination" required placeholder="Para onde vocês querem ir?"></div>
+    <div class="grid-2">
+      <div class="field-row"><div class="field-label">Ida</div><input class="field" name="startDate" type="date"></div>
+      <div class="field-row"><div class="field-label">Volta (opcional)</div><input class="field" name="endDate" type="date"></div>
+    </div>
+    <div class="field-row"><div class="field-label">Orçamento (opcional)</div><input class="field" name="budget" type="number" min="0" step="0.01" placeholder="R$"></div>
+    <div class="form-actions"><button type="button" class="btn btn-ghost btn-sm" data-toggle="trip-form">Cancelar</button><button class="btn btn-primary btn-sm">Adicionar</button></div>
+  </form>
+  <div class="list">
+    ${list.length? list.map(t=>{
+      const done=t.status==='feita';
+      const dl = t.startDate ? daysUntil(t.startDate) : null;
+      const open = state.expandedTrips.has(t.id);
+      const editing = state.editing.has(editKey('trips',t.id));
+      const checklist = t.checklist||[];
+      return `<div class="row ${done?'done':''}">
+        <div class="row-main">
+          <div class="row-title">${esc(t.destination)} ${done?`<span class="chip chip-green">Feita</span>`:(dl!==null&&dl>=0?`<span class="chip chip-pink">${dl===0?'Hoje':dl+'d'}</span>`:'')}</div>
+          <div class="row-sub">${t.startDate?fmtDate(t.startDate):'sem data'}${t.endDate?` – ${fmtDate(t.endDate)}`:''} ${t.budget?`· ${money(t.budget)}`:''}</div>
+        </div>
+        ${!done?`<button class="btn btn-ghost btn-sm" data-action="finish-trip" data-id="${t.id}">Marcar feita</button>`:''}
+        <button class="btn-icon" data-action="toggle-edit" data-col="trips" data-id="${t.id}">${icon('pencil',14)}</button>
+        <button class="btn-icon danger" data-action="delete" data-col="trips" data-id="${t.id}">${icon('trash',15)}</button>
+        <button class="row-expand ${open?'open':''}" data-action="expand-trip" data-id="${t.id}">${icon('chevDown',16)}</button>
+        ${editing?`<form class="row-detail row-full edit-form" data-col="trips" data-id="${t.id}">
+          <div class="field-row"><div class="field-label">Destino</div><input class="field" name="destination" value="${esc(t.destination)}" required></div>
+          <div class="grid-2">
+            <div class="field-row"><div class="field-label">Ida</div><input class="field" name="startDate" type="date" value="${esc(t.startDate||'')}"></div>
+            <div class="field-row"><div class="field-label">Volta</div><input class="field" name="endDate" type="date" value="${esc(t.endDate||'')}"></div>
+          </div>
+          <div class="field-row"><div class="field-label">Orçamento</div><input class="field" name="budget" type="number" min="0" step="0.01" value="${t.budget||''}"></div>
+          <div class="form-actions"><button type="button" class="btn btn-ghost btn-sm" data-action="toggle-edit" data-col="trips" data-id="${t.id}">Cancelar</button><button class="btn btn-primary btn-sm">Salvar</button></div>
+        </form>`:''}
+        ${open?`<div class="row-detail row-full">
+          <a class="map-link" href="${mapLink(t.destination)}" target="_blank" rel="noopener">${icon('mapPin',14)} Ver no mapa</a>
+          <div class="checklist">
+            ${checklist.map(c=>`<div class="check-item">
+              <button class="checkbox ${c.done?'checked':''}" style="width:20px;height:20px" data-action="toggle-check" data-id="${t.id}" data-cid="${c.id}">${icon('check')}</button>
+              <span class="${c.done?'done':''}">${esc(c.text)}</span>
+              <button class="btn-icon danger" style="width:24px;height:24px" data-action="del-check" data-id="${t.id}" data-cid="${c.id}">${icon('close',12)}</button>
+            </div>`).join('')}
+            <form class="check-add" data-action="add-check" data-id="${t.id}">
+              <input class="field" name="item" placeholder="Adicionar item (ex: passaporte, reservas…)">
+            </form>
+          </div>
+          ${mediaStrip('trip', t.id)}
+        </div>`:''}
+      </div>`;
+    }).join('') : `<div class="empty">${icon('plane',0)}Nenhuma viagem na lista. Comecem sonhando com um destino.</div>`}
+  </div>`;
+}
+
+/* ===================== RESTAURANTS ===================== */
+function starsHtml(rating, id){
+  let h='<div class="stars" data-id="'+id+'">';
+  for(let i=1;i<=5;i++) h+=`<button class="icon" style="width:17px;height:17px" data-action="rate" data-id="${id}" data-val="${i}"><svg viewBox="0 0 24 24" class="${i<=rating?'star-on':'star-off'}" stroke="currentColor" stroke-width="1.3">${ICONS.starFull}</svg></button>`;
+  return h+'</div>';
+}
+function renderRestaurants(){
+  const list = state.restaurants.slice().sort((a,b)=> (a.status==='visitado')-(b.status==='visitado') || new Date(b.createdAt)-new Date(a.createdAt));
+  return `
+  <div class="section-head"><div><h2>Restaurantes</h2><div class="sub">Pra onde ir e onde já foram</div></div>
+    <button class="btn btn-ghost btn-sm" data-toggle="rest-form">${icon('plus',15)} Novo lugar</button></div>
+  <form class="add-form" id="rest-form" data-col="restaurants">
+    <div class="field-row"><div class="field-label">Nome</div><input class="field" name="name" required placeholder="Nome do restaurante"></div>
+    <div class="field-row"><div class="field-label">Tipo de cozinha (opcional)</div><input class="field" name="cuisine" placeholder="Japonesa, italiana…"></div>
+    <div class="field-row"><div class="field-label">Observações (opcional)</div><input class="field" name="notes" placeholder="Pedir o que, dica de prato…"></div>
+    <div class="form-actions"><button type="button" class="btn btn-ghost btn-sm" data-toggle="rest-form">Cancelar</button><button class="btn btn-primary btn-sm">Adicionar</button></div>
+  </form>
+  <div class="list">
+    ${list.length? list.map(r=>{
+      const open = state.expandedRest.has(r.id);
+      const editing = state.editing.has(editKey('restaurants',r.id));
+      return `
+      <div class="row">
+        <div class="row-main">
+          <div class="row-title">${esc(r.name)} ${r.status==='visitado'?`<span class="chip chip-green">Visitado</span>`:`<span class="chip chip-pink">Quero ir</span>`}</div>
+          <div class="row-sub">${r.cuisine?esc(r.cuisine)+' · ':''}${r.status==='visitado'?starsHtml(r.rating||0,r.id):''}</div>
+        </div>
+        ${r.status!=='visitado'?`<button class="btn btn-ghost btn-sm" data-action="visit-rest" data-id="${r.id}">Já fomos</button>`:''}
+        <button class="btn-icon" data-action="toggle-edit" data-col="restaurants" data-id="${r.id}">${icon('pencil',14)}</button>
+        <button class="btn-icon danger" data-action="delete" data-col="restaurants" data-id="${r.id}">${icon('trash',15)}</button>
+        <button class="row-expand ${open?'open':''}" data-action="expand-rest" data-id="${r.id}">${icon('chevDown',16)}</button>
+        ${editing?`<form class="row-detail row-full edit-form" data-col="restaurants" data-id="${r.id}">
+          <div class="grid-2">
+            <div class="field-row"><div class="field-label">Nome</div><input class="field" name="name" value="${esc(r.name)}" required></div>
+            <div class="field-row"><div class="field-label">Cozinha</div><input class="field" name="cuisine" value="${esc(r.cuisine||'')}"></div>
+          </div>
+          <div class="field-row"><div class="field-label">Observações</div><input class="field" name="notes" value="${esc(r.notes||'')}"></div>
+          <div class="form-actions"><button type="button" class="btn btn-ghost btn-sm" data-action="toggle-edit" data-col="restaurants" data-id="${r.id}">Cancelar</button><button class="btn btn-primary btn-sm">Salvar</button></div>
+        </form>`:''}
+        ${open?`<div class="row-detail row-full">
+          <a class="map-link" href="${mapLink(r.name+' '+(r.cuisine||''))}" target="_blank" rel="noopener">${icon('mapPin',14)} Ver no mapa</a>
+          ${r.notes?`<p style="font-size:13.5px;color:var(--ink2);margin-top:10px">${esc(r.notes)}</p>`:''}
+          ${mediaStrip('restaurant', r.id)}
+        </div>`:''}
+      </div>`;}).join('') : `<div class="empty">${icon('fork',0)}Nenhum restaurante salvo ainda.</div>`}
+  </div>`;
+}
+
+/* ===================== IDEAS ===================== */
+const IDEA_CATS = {date:{label:'Encontro', chip:'chip-pink'}, melhoria:{label:'Melhoria', chip:'chip-indigo'}, surpresa:{label:'Surpresa', chip:'chip-orange'}};
+function renderIdeas(){
+  const list = state.ideas.slice().sort((a,b)=> (a.done-b.done) || new Date(b.createdAt)-new Date(a.createdAt));
+  return `
+  <div class="section-head"><div><h2>Ideias & melhorias</h2><div class="sub">Encontros, surpresas e coisas pra evoluir</div></div>
+    <button class="btn btn-ghost btn-sm" data-toggle="idea-form">${icon('plus',15)} Nova ideia</button></div>
+  <form class="add-form" id="idea-form" data-col="ideas">
+    <div class="field-row"><div class="field-label">Ideia</div><input class="field" name="text" required placeholder="Ex: jantar à luz de vela em casa"></div>
+    <div class="field-row"><div class="field-label">Categoria</div>
+      <div class="seg" id="ideaCatSeg">
+        <button type="button" class="active" data-val="date">Encontro</button>
+        <button type="button" data-val="melhoria">Melhoria</button>
+        <button type="button" data-val="surpresa">Surpresa</button>
+      </div>
+      <input type="hidden" name="category" value="date">
+    </div>
+    <div class="form-actions"><button type="button" class="btn btn-ghost btn-sm" data-toggle="idea-form">Cancelar</button><button class="btn btn-primary btn-sm">Adicionar</button></div>
+  </form>
+  <div class="list">
+    ${list.length? list.map(i=>{ const c=IDEA_CATS[i.category]||IDEA_CATS.date; const editing=state.editing.has(editKey('ideas',i.id)); return `
+      <div class="row ${i.done?'done':''}">
+        <button class="checkbox ${i.done?'checked':''}" data-action="toggle-idea" data-id="${i.id}">${icon('check')}</button>
+        <div class="row-main"><div class="row-title">${esc(i.text)}</div><div class="row-sub"><span class="chip ${c.chip}">${c.label}</span></div></div>
+        <button class="btn-icon" data-action="toggle-edit" data-col="ideas" data-id="${i.id}">${icon('pencil',14)}</button>
+        <button class="btn-icon danger" data-action="delete" data-col="ideas" data-id="${i.id}">${icon('trash',15)}</button>
+        ${editing?`<form class="row-detail row-full edit-form" data-col="ideas" data-id="${i.id}">
+          <div class="field-row"><div class="field-label">Ideia</div><input class="field" name="text" value="${esc(i.text)}" required></div>
+          <div class="form-actions"><button type="button" class="btn btn-ghost btn-sm" data-action="toggle-edit" data-col="ideas" data-id="${i.id}">Cancelar</button><button class="btn btn-primary btn-sm">Salvar</button></div>
+        </form>`:''}
+      </div>`;}).join('') : `<div class="empty">${icon('bulb',0)}Sem ideias por aqui ainda — joguem uma sessão de brainstorm juntos.</div>`}
+  </div>`;
+}
+
+/* ===================== COMPLAINTS ===================== */
+function renderComplaints(){
+  const list = state.complaints.slice().sort((a,b)=> (a.status==='resolvida')-(b.status==='resolvida') || new Date(b.createdAt)-new Date(a.createdAt));
+  return `
+  <div class="section-head"><div><h2>Conversas</h2><div class="sub">Um espaço seguro para falar o que incomoda — e resolver</div></div>
+    <button class="btn btn-ghost btn-sm" data-toggle="comp-form">${icon('plus',15)} Abrir conversa</button></div>
+  <form class="add-form" id="comp-form" data-col="complaints">
+    <div class="field-row"><div class="field-label">O que está incomodando?</div><textarea class="field" name="text" required placeholder="Escreva com carinho e clareza…"></textarea></div>
+    <div class="form-actions"><button type="button" class="btn btn-ghost btn-sm" data-toggle="comp-form">Cancelar</button><button class="btn btn-primary btn-sm">Enviar</button></div>
+  </form>
+  <div class="list">
+    ${list.length? list.map(c=>`
+      <div class="complaint" style="border-bottom:1px solid var(--sep-op)">
+        <div class="complaint-head">
+          <div class="avatar" style="width:26px;height:26px;font-size:11px">${esc(initials(c.author))}</div>
+          <div style="font-size:13px;font-weight:700">${esc(c.author||'Alguém')}</div>
+          <div class="row-time" style="margin-left:4px">${timeAgo(c.createdAt)}</div>
+          <span class="chip ${c.status==='resolvida'?'chip-green':'chip-orange'}" style="margin-left:auto">${c.status==='resolvida'?'Resolvida':'Em aberto'}</span>
+        </div>
+        <div class="complaint-text">${esc(c.text)}</div>
+        ${c.status==='resolvida'? `<div class="complaint-response">${icon('heart',13)} <b>${esc(c.resolvedBy||'')}</b> respondeu: ${esc(c.response||'')}</div>` : `
+          <button class="btn btn-ghost btn-sm" style="margin-top:10px" data-toggle="reply-${c.id}">Responder e resolver</button>
+          <form class="reply-box" id="reply-${c.id}" data-action="resolve" data-id="${c.id}">
+            <textarea class="field" name="response" required placeholder="Como vocês resolveram isso?" style="margin-top:8px"></textarea>
+            <div class="form-actions"><button class="btn btn-primary btn-sm" type="submit">Marcar como resolvida</button></div>
+          </form>`}
+        <div style="text-align:right;margin-top:6px"><button class="btn-icon danger" data-action="delete" data-col="complaints" data-id="${c.id}">${icon('trash',14)}</button></div>
+      </div>`).join('') : `<div class="empty">${icon('bubble',0)}Nenhuma conversa aberta. Sinal de que está tudo em paz ✦</div>`}
+  </div>`;
+}
+
+/* ===================== REWARDS ===================== */
+function renderRewards(){
+  const stats = computePoints();
+  const tier = currentTier(stats.points);
+  const next = nextTier(stats.points);
+  const pct = next ? Math.round((stats.points-tier.min)/(next.min-tier.min)*100) : 100;
+  const badges = badgeDefs(stats);
+  return `
+  <div class="section-head"><div><h2>Recompensas</h2><div class="sub">Cada meta, viagem e conversa resolvida conta pontos</div></div></div>
+  <div class="card tier-card">
+    <div class="tier-medal" style="background:linear-gradient(145deg,${tier.color1},${tier.color2})">${icon(tier.icon,28)}</div>
+    <div class="tier-info">
+      <div class="points" data-countup="${stats.points}">0</div>
+      <div class="label">pontos · nível <b>${esc(tier.label)}</b></div>
+      ${next?`<div class="progress" style="margin-top:10px"><i style="width:${pct}%;background:linear-gradient(90deg,${tier.color1},${tier.color2})"></i></div><div class="tier-next">${next.min-stats.points} pontos para virar ${esc(next.label)}</div>` : `<div class="tier-next">Nível máximo — vocês são o casal lenda 🏆</div>`}
+    </div>
+  </div>
+  <div class="section-head"><h2 style="font-size:17px">Conquistas</h2></div>
+  <div class="badges">
+    ${badges.map(b=>`
+      <div class="card badge ${b.unlocked?'':'locked'}">
+        <div class="badge-medal" style="background:linear-gradient(145deg,${b.c1},${b.c2})">${icon(b.icon,22)}</div>
+        <div class="badge-name">${esc(b.name)}</div>
+        <div class="badge-crit">${esc(b.crit)}</div>
+      </div>`).join('')}
+  </div>
+  <div class="card card-pad" style="margin-top:16px;font-size:12.5px;color:var(--ink-muted)">
+    +50 por meta concluída · +100 por viagem feita · +10 por restaurante visitado · +20 por conversa resolvida
+  </div>`;
+}
+
+/* ===================== HISTÓRIA (livro paginado) ===================== */
+function renderHistoria(){
+  const chapters = state.chapters.slice().sort((a,b)=>(a.order||0)-(b.order||0));
+  const pages = [{type:'cover'}];
+  chapters.forEach(c=>{ pages.push({type:'chapter', data:c}); pages.push({type:'photos', data:c}); });
+  pages.push({type:'add'});
+  state.bookPage = Math.max(0, Math.min(state.bookPage, pages.length-1));
+  const page = pages[state.bookPage];
+  const total = pages.length;
+
+  let inner;
+  if(page.type==='cover'){
+    inner = `<div class="book-page book-page-cover">
+      ${icon('book',0)}
+      <h1>Nossa história</h1>
+      <p>O livro de vocês dois — ${chapters.length} capítulo${chapters.length===1?'':'s'} até aqui, com uma página de fotos depois de cada um.</p>
+      <button class="btn btn-primary btn-sm" style="margin-top:16px" data-action="book-next">Começar a leitura</button>
+    </div>`;
+  } else if(page.type==='add'){
+    inner = `<div class="book-page">
+      <div class="chapter-num">Novo capítulo</div>
+      <h3 style="margin-bottom:14px">Continue o livro</h3>
+      <form class="add-form open" id="chapter-form" data-col="story_chapters">
+        <div class="field-row"><div class="field-label">Título</div><input class="field" name="title" required placeholder="Ex: a primeira viagem juntos"></div>
+        <div class="field-row"><div class="field-label">A história</div><textarea class="field" name="text" required placeholder="Conte esse pedacinho da história de vocês…" style="min-height:120px"></textarea></div>
+        <div class="form-actions"><button class="btn btn-primary btn-sm">Adicionar capítulo</button></div>
+      </form>
+    </div>`;
+  } else if(page.type==='photos'){
+    const c = page.data;
+    inner = `<div class="book-page book-photos">
+      <div class="chapter-num">Álbum deste capítulo</div>
+      <h3>${esc(c.title)}</h3>
+      ${mediaGrid('chapter', c.id, 'Toque em "Foto" e escolha, no rolo da câmera, as fotos desse momento.')}
+    </div>`;
+  } else {
+    const c = page.data;
+    const idx = chapters.findIndex(x=>x.id===c.id);
+    const editing = state.editing.has(editKey('story_chapters', c.id));
+    inner = `<div class="book-page">
+      <div class="chapter-top">
+        <div class="chapter-num">Capítulo ${String(idx+1).padStart(2,'0')}</div>
+        <div style="display:flex;gap:6px">
+          <button class="btn-icon" data-action="toggle-edit" data-col="story_chapters" data-id="${c.id}">${icon('pencil',14)}</button>
+          <button class="btn-icon danger" data-action="delete" data-col="story_chapters" data-id="${c.id}">${icon('trash',14)}</button>
+        </div>
+      </div>
+      <h3>${esc(c.title)}</h3>
+      <p>${esc(c.text)}</p>
+      ${editing?`<form class="row-detail row-full edit-form" data-col="story_chapters" data-id="${c.id}">
+        <div class="field-row"><div class="field-label">Título</div><input class="field" name="title" value="${esc(c.title)}" required></div>
+        <div class="field-row"><div class="field-label">A história</div><textarea class="field" name="text" required style="min-height:100px">${esc(c.text)}</textarea></div>
+        <div class="form-actions"><button type="button" class="btn btn-ghost btn-sm" data-action="toggle-edit" data-col="story_chapters" data-id="${c.id}">Cancelar</button><button class="btn btn-primary btn-sm">Salvar</button></div>
+      </form>`:''}
+    </div>`;
+  }
+
+  return `
+  <div class="book-frame">
+    ${inner}
+    <div class="book-nav">
+      <button class="book-prev-btn" data-action="book-prev" ${state.bookPage===0?'disabled':''}>${icon('chevRight',16)}</button>
+      <span class="book-page-count">Página ${state.bookPage+1} de ${total}</span>
+      <button data-action="book-next" ${state.bookPage===total-1?'disabled':''}>${icon('chevRight',16)}</button>
+    </div>
+  </div>`;
+}
+
+/* ===================== ÁLBUM ===================== */
+function renderAlbum(){
+  return `
+  <div class="section-head"><div><h2>Álbum</h2><div class="sub">As fotos e vídeos de vocês dois, num só lugar</div></div></div>
+  ${mediaGrid('album', 'main', 'Toque em "Foto" para começar o álbum de vocês.')}`;
+}
+
+/* ===================== CONFIG ===================== */
+function renderConfig(){
+  const s = state.settings;
+  return `
+  <div class="section-head"><h2>Configurações</h2></div>
+  <div class="card card-pad" style="margin-bottom:14px">
+    <form id="settings-form">
+      <div class="field-row"><div class="field-label">Mensagem de saudação</div><input class="field" name="coupleTitle" value="${esc(s.coupleTitle||'')}" placeholder="Olá, dupla 👋"></div>
+      <div class="field-row"><div class="field-label">Juntos desde</div><input class="field" type="date" name="togetherSince" value="${esc(s.togetherSince||'')}"></div>
+      <div class="form-actions"><button class="btn btn-primary btn-sm">Salvar</button></div>
+    </form>
+  </div>
+  <div class="card card-pad" style="margin-bottom:14px">
+    <div class="field-label" style="margin-bottom:8px">Seu nome neste aparelho</div>
+    <form id="name-form" style="display:flex;gap:8px">
+      <input class="field" name="name" value="${esc(myName())}" maxlength="24" required>
+      <button class="btn btn-primary btn-sm" style="flex:none">Salvar</button>
+    </form>
+  </div>
+  <div class="card card-pad" style="color:var(--ink-muted);font-size:13px;line-height:1.5">
+    Para que ela(e) também edite os dados, compartilhe este link pelo menu de compartilhar do Claude dando acesso de <b>colaborador(a)</b> ou <b>editor(a)</b>.
+  </div>`;
+}
+
+/* ===================== SECTION WIRING ===================== */
+function wireSection(){
+  document.querySelectorAll('[data-toggle]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.toggle;
+      const el = document.getElementById(id);
+      if(el) el.classList.toggle('open');
+    });
+  });
+  const ideaSeg = document.getElementById('ideaCatSeg');
+  if(ideaSeg){
+    ideaSeg.querySelectorAll('button').forEach(b=> b.addEventListener('click', ()=>{
+      ideaSeg.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      ideaSeg.nextElementSibling.value = b.dataset.val;
+    }));
+  }
+
+  document.querySelectorAll('.add-form[data-col]').forEach(form=>{
+    form.addEventListener('submit', async e=>{
+      e.preventDefault();
+      const col = form.dataset.col;
+      const fd = new FormData(form);
+      const data = {};
+      fd.forEach((v,k)=> data[k]=v);
+      data.createdAt = new Date().toISOString();
+      if(col==='goals'){ data.target=parseFloat(data.target)||0; data.current=0; data.done=false; }
+      if(col==='trips'){ data.budget = data.budget?parseFloat(data.budget):null; data.status='planejada'; data.checklist=[]; }
+      if(col==='restaurants'){ data.status='desejo'; data.rating=0; }
+      if(col==='ideas'){ data.done=false; }
+      if(col==='complaints'){ data.author=myName(); data.status='aberta'; }
+      if(col==='story_chapters'){ data.order=Date.now(); state.bookPage = 1 + state.chapters.length*2; }
+      await store.add(col, data);
+      form.reset(); form.classList.remove('open');
+      toast('Salvo ✦');
+    });
+  });
+
+  document.querySelectorAll('.check-add[data-action="add-check"]').forEach(form=>{
+    form.addEventListener('submit', async e=>{
+      e.preventDefault();
+      const input = form.querySelector('input[name=item]');
+      const text = input.value.trim();
+      if(!text) return;
+      const id = form.dataset.id;
+      const t = state.trips.find(x=>x.id===id);
+      const list = [...(t.checklist||[]), {id:uid(), text, done:false}];
+      await store.update('trips', id, {checklist:list});
+      input.value='';
+    });
+  });
+
+  document.querySelectorAll('.edit-form[data-col]').forEach(form=>{
+    form.addEventListener('submit', async e=>{
+      e.preventDefault();
+      const col = form.dataset.col, id = form.dataset.id;
+      const fd = new FormData(form);
+      const data = {};
+      fd.forEach((v,k)=> data[k]=v);
+      if(col==='goals'){ data.target=parseFloat(data.target)||0; }
+      if(col==='trips'){ data.budget = data.budget?parseFloat(data.budget):null; }
+      state.editing.delete(editKey(col,id));
+      await store.update(col, id, data);
+      toast('Atualizado ✦');
+    });
+  });
+
+  document.getElementById('settings-form')?.addEventListener('submit', async e=>{
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    await store.setSettings({coupleTitle: fd.get('coupleTitle'), togetherSince: fd.get('togetherSince')});
+    toast('Configurações salvas ✦');
+  });
+  document.getElementById('name-form')?.addEventListener('submit', e=>{
+    e.preventDefault();
+    const name = new FormData(e.target).get('name').trim();
+    if(name){ localStorage.setItem('teamo_name', name); render(); toast('Nome atualizado ✦'); }
+  });
+
+  document.querySelectorAll('[data-action="resolve"]').forEach(form=>{
+    form.addEventListener('submit', async e=>{
+      e.preventDefault();
+      const id = form.dataset.id;
+      const response = new FormData(form).get('response');
+      await store.update('complaints', id, {status:'resolvida', response, resolvedAt:new Date().toISOString(), resolvedBy:myName()});
+      toast('Conversa resolvida — +20 pontos ✦');
+    });
+  });
+
+  if(!viewListenersWired){
+    viewListenersWired = true;
+    document.getElementById('view').addEventListener('click', onViewClick);
+    document.getElementById('view').addEventListener('change', onViewChange);
+  }
+}
+let viewListenersWired = false;
+async function onViewChange(e){
+  const input = e.target;
+  if(!(input.matches && input.matches('input[type=file][data-target-type]'))) return;
+  const file = input.files && input.files[0];
+  if(!file) return;
+  if(!assetsApi){ toast('Peça acesso de editor(a)/colaborador(a) para adicionar fotos.'); input.value=''; return; }
+  try{
+    const res = await assetsApi.upload(file);
+    await store.add('media', {targetType:input.dataset.targetType, targetId:input.dataset.targetId, kind:'photo', assetId:res.id, createdAt:new Date().toISOString()});
+    toast('Foto adicionada ✦');
+  }catch(err){ console.error(err); toast('Não foi possível enviar a foto agora.'); }
+  input.value='';
+}
+async function onViewClick(e){
+  const btn = e.target.closest('[data-action]');
+  if(!btn) return;
+  const action = btn.dataset.action, id = btn.dataset.id, col = btn.dataset.col;
+  if(action==='delete'){ await store.remove(col,id); toast('Removido'); }
+  else if(action==='toggle-edit'){
+    const key = editKey(col,id);
+    if(state.editing.has(key)) state.editing.delete(key); else state.editing.add(key);
+    render();
+  }
+  else if(action==='book-next'){ state.bookPage++; render(); }
+  else if(action==='book-prev'){ state.bookPage--; render(); }
+  else if(action==='expand-trip'){ state.expandedTrips.has(id)? state.expandedTrips.delete(id): state.expandedTrips.add(id); render(); }
+  else if(action==='expand-rest'){ state.expandedRest.has(id)? state.expandedRest.delete(id): state.expandedRest.add(id); render(); }
+  else if(action==='add-video'){
+    const url = (prompt('Cole o link do vídeo (YouTube, TikTok, Instagram…)')||'').trim();
+    if(!url) return;
+    if(!/^https?:\/\//i.test(url)){ toast('Cole um link válido, começando com http(s)://'); return; }
+    await store.add('media', {targetType:btn.dataset.targetType, targetId:btn.dataset.targetId, kind:'video', url, createdAt:new Date().toISOString()});
+    toast('Vídeo adicionado ✦');
+  }
+  else if(action==='del-media'){
+    const m = state.media.find(x=>x.id===id);
+    await store.remove('media', id);
+    if(m && m.kind==='photo' && m.assetId && assetsApi){ try{ await assetsApi.delete(m.assetId); }catch(err){ console.error(err); } }
+  }
+  else if(action==='toggle-check'){
+    const t = state.trips.find(x=>x.id===id);
+    const list = (t.checklist||[]).map(c=> c.id===btn.dataset.cid? {...c, done:!c.done} : c);
+    await store.update('trips', id, {checklist:list});
+  }
+  else if(action==='del-check'){
+    const t = state.trips.find(x=>x.id===id);
+    const list = (t.checklist||[]).filter(c=>c.id!==btn.dataset.cid);
+    await store.update('trips', id, {checklist:list});
+  }
+  else if(action==='toggle-goal'){
+    const g = state.goals.find(x=>x.id===id);
+    await store.update('goals', id, {done: !g.done, doneAt: !g.done? new Date().toISOString() : null});
+    if(!g.done) toast('Meta concluída — +50 pontos ✦');
+  }
+  else if(action==='contribute'){
+    const val = prompt('Quanto vocês querem adicionar a essa meta? (R$)');
+    if(val){
+      const n = parseFloat(val.replace(',','.'));
+      if(!isNaN(n)){
+        const g = state.goals.find(x=>x.id===id);
+        await store.update('goals', id, {current:(Number(g.current)||0)+n});
+        toast('Contribuição adicionada ✦');
+      }
+    }
+  }
+  else if(action==='finish-trip'){ await store.update('trips', id, {status:'feita', doneAt:new Date().toISOString()}); toast('Viagem marcada como feita — +100 pontos ✦'); }
+  else if(action==='visit-rest'){ await store.update('restaurants', id, {status:'visitado', visitedAt:new Date().toISOString(), rating:5}); toast('Visita registrada — +10 pontos ✦'); }
+  else if(action==='rate'){ await store.update('restaurants', id, {rating:parseInt(btn.dataset.val)}); render(); }
+  else if(action==='toggle-idea'){
+    const i = state.ideas.find(x=>x.id===id);
+    await store.update('ideas', id, {done: !i.done, doneAt: !i.done? new Date().toISOString(): null});
+  }
+}
+
+/* ===================== INTRO (drag to reveal + petals) ===================== */
+function buildBouquet(){
+  const svg = document.getElementById('bouquetSvg');
+  const NS='http://www.w3.org/2000/svg';
+  const stemsG = document.createElementNS(NS,'g');
+  const wrapColors='#e9d4a8';
+  const stemPaths = [
+    'M130,280 C128,220 118,160 108,118',
+    'M130,280 C131,210 132,150 130,100',
+    'M130,280 C133,215 148,160 156,112',
+    'M130,280 C122,230 98,180 78,140',
+    'M130,280 C138,230 168,185 186,150'
+  ];
+  stemPaths.forEach(d=>{
+    const p=document.createElementNS(NS,'path');
+    p.setAttribute('d',d); p.setAttribute('stroke','#5c8a4a'); p.setAttribute('stroke-width','3.4');
+    p.setAttribute('fill','none'); p.setAttribute('stroke-linecap','round');
+    stemsG.appendChild(p);
+  });
+  svg.appendChild(stemsG);
+
+  function leaf(x,y,rot,color){
+    const g=document.createElementNS(NS,'g');
+    g.setAttribute('class','leaf');
+    const e=document.createElementNS(NS,'ellipse');
+    e.setAttribute('cx',x); e.setAttribute('cy',y); e.setAttribute('rx',16); e.setAttribute('ry',7);
+    e.setAttribute('fill',color);
+    e.setAttribute('transform',`rotate(${rot} ${x} ${y})`);
+    g.appendChild(e); svg.appendChild(g);
+  }
+  leaf(95,190,-35,'#6fa858'); leaf(168,195,35,'#5c8a4a'); leaf(125,235,10,'#78b566');
+
+  function flower(cx,cy,petalColor,centerColor,size,delay,petals){
+    const g=document.createElementNS(NS,'g');
+    g.setAttribute('class','flower');
+    g.style.transitionDelay = delay+'ms';
+    const n = petals||6;
+    for(let i=0;i<n;i++){
+      const ang = (360/n)*i;
+      const pet = document.createElementNS(NS,'ellipse');
+      pet.setAttribute('cx',cx); pet.setAttribute('cy',cy-size*0.95);
+      pet.setAttribute('rx',size*0.42); pet.setAttribute('ry',size*0.62);
+      pet.setAttribute('fill',petalColor);
+      pet.setAttribute('transform',`rotate(${ang} ${cx} ${cy})`);
+      g.appendChild(pet);
+    }
+    const c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',cx); c.setAttribute('cy',cy); c.setAttribute('r',size*0.38); c.setAttribute('fill',centerColor);
+    g.appendChild(c);
+    svg.appendChild(g);
+  }
+  flower(108,112,'#ff7aa2','#ffd54f',26,0,6);
+  flower(130,96,'#c86bf0','#fff3c4',30,60,7);
+  flower(156,106,'#ff93b8','#ffd54f',24,120,6);
+  flower(78,136,'#fff1e0','#ffb199',22,180,8);
+  flower(186,146,'#ffb199','#ffd54f',22,220,6);
+}
+buildBouquet();
+
+const stage = document.getElementById('bouquetStage');
+let progress=0, dragging=false, startX=0, completed=false, raf=null;
+function setP(v){ progress=Math.min(1,Math.max(0,v)); stage.style.setProperty('--p', progress.toFixed(3)); }
+function animateTo(target,duration){
+  cancelAnimationFrame(raf);
+  const from=progress, t0=performance.now();
+  function step(now){
+    const p=Math.min(1,(now-t0)/duration); const eased=1-Math.pow(1-p,3);
+    setP(from+(target-from)*eased);
+    if(p<1) raf=requestAnimationFrame(step); else if(target>=1) completeReveal();
+  }
+  raf=requestAnimationFrame(step);
+}
+function pos(e){ return e.touches? e.touches[0].clientX : e.clientX; }
+function onDown(e){ if(completed) return; dragging=true; startX=pos(e); stage.classList.add('dragging'); }
+function onMove(e){ if(!dragging) return; const dx=pos(e)-startX; const w=stage.getBoundingClientRect().width||260; setP(dx/(w*0.55)); }
+function onUp(){ if(!dragging) return; dragging=false; stage.classList.remove('dragging'); if(progress>=0.7) animateTo(1,260); else animateTo(0,380); }
+stage.addEventListener('pointerdown', onDown);
+window.addEventListener('pointermove', onMove);
+window.addEventListener('pointerup', onUp);
+stage.addEventListener('touchstart', onDown, {passive:true});
+window.addEventListener('touchmove', onMove, {passive:true});
+window.addEventListener('touchend', onUp);
+
+function completeReveal(){
+  if(completed) return; completed=true;
+  document.getElementById('introHint').classList.add('hidden');
+  document.getElementById('introTap').classList.add('hidden');
+  spawnPetals();
+  setTimeout(()=> document.getElementById('introText').classList.remove('hidden'), 280);
+}
+function spawnPetals(){
+  const rect = stage.getBoundingClientRect();
+  const cx = rect.left+rect.width*0.52, cy = rect.top+rect.height*0.38;
+  const colors=['#ff7aa2','#c86bf0','#ff93b8','#ffb199','#fff1e0','#ffd54f'];
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const n = reduce? 0 : 20;
+  for(let i=0;i<n;i++){
+    const p = document.createElement('div');
+    p.className='petal';
+    const ang = Math.random()*Math.PI*2, dist = 90+Math.random()*180;
+    p.style.left = cx+'px'; p.style.top = cy+'px';
+    p.style.background = colors[i%colors.length];
+    p.style.setProperty('--dx', (Math.cos(ang)*dist)+'px');
+    p.style.setProperty('--dy', (Math.sin(ang)*dist - 60)+'px');
+    p.style.setProperty('--rot', (Math.random()*360-180)+'deg');
+    p.style.setProperty('--dur', (900+Math.random()*500)+'ms');
+    p.style.setProperty('--delay', (Math.random()*180)+'ms');
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 1700);
+  }
+}
+document.getElementById('introTap').addEventListener('click', ()=> animateTo(1,320));
+document.getElementById('introSkip').addEventListener('click', finishIntro);
+document.getElementById('introEnter').addEventListener('click', finishIntro);
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  setTimeout(()=>{ setP(1); completeReveal(); }, 300);
+}
+function resetIntro(){
+  completed=false; setP(0);
+  document.getElementById('introHint').classList.remove('hidden');
+  document.getElementById('introTap').classList.remove('hidden');
+  document.getElementById('introText').classList.add('hidden');
+}
+function finishIntro(){
+  localStorage.setItem('teamo_intro_seen','1');
+  document.getElementById('intro').classList.add('hidden');
+  maybeOnboard();
+}
+
+/* ===================== ONBOARD ===================== */
+function maybeOnboard(){
+  if(localStorage.getItem('teamo_name')){ startApp(); return; }
+  document.getElementById('onboard').classList.remove('hidden');
+}
+document.getElementById('onboardForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const name = document.getElementById('onboardName').value.trim();
+  if(!name) return;
+  localStorage.setItem('teamo_name', name);
+  document.getElementById('onboard').classList.add('hidden');
+  startApp();
+});
+
+/* ===================== BOOT ===================== */
+let started=false;
+async function startApp(){
+  if(started) return; started=true;
+  document.getElementById('app').classList.remove('hidden');
+  await store.init();
+  try{ assetsApi = await claude.use('assets'); }catch(e){ assetsApi = null; }
+  store.watch('goals', arr=>{ state.goals=arr; render(); });
+  store.watch('trips', arr=>{ state.trips=arr; render(); });
+  store.watch('restaurants', arr=>{ state.restaurants=arr; render(); });
+  store.watch('ideas', arr=>{ state.ideas=arr; render(); });
+  store.watch('complaints', arr=>{ state.complaints=arr; render(); });
+  store.watch('media', arr=>{ state.media=arr; render(); });
+  store.watch('story_chapters', arr=>{ state.chapters=arr; render(); });
+  store.watchSettings(s=>{ state.settings=s||{}; render(); });
+  render();
+}
+
+if(localStorage.getItem('teamo_intro_seen')){
+  document.getElementById('intro').classList.add('hidden');
+  maybeOnboard();
+}
+</script>
